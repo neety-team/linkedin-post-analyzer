@@ -78,6 +78,15 @@ export function identidadDe(req: Request): Identidad | null {
 }
 
 /**
+ * Si la peticion entro con el token de maquina (`API_TOKEN`). Lo usan las rutas
+ * que dejan cambiar algo a la persona autorizada y tambien a las rutinas
+ * (los objetivos de Métricas, 2026-12-01).
+ */
+export function esMaquina(req: Request): boolean {
+  return (req as any).maquina === true;
+}
+
+/**
  * La puerta de toda la app. Por orden:
  *
  * 1. Preflight CORS, salud y las dos rutas publicas: pasan siempre.
@@ -168,7 +177,10 @@ export function basicAuthMiddleware(): RequestHandler {
     const [scheme, encoded] = header.split(' ');
 
     // Token de maquina: el MCP y los scripts.
-    if (tokenApi && scheme === 'Bearer' && encoded && iguales(encoded, tokenApi)) return next();
+    if (tokenApi && scheme === 'Bearer' && encoded && iguales(encoded, tokenApi)) {
+      (req as any).maquina = true;
+      return next();
+    }
 
     // Sin contraseña compartida no hay nada mas que probar: se entra por la
     // suite. Va sin WWW-Authenticate para que el navegador no pida contraseña.

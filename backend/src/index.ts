@@ -33,6 +33,7 @@ import { startPublicador } from './services/publicadorLinkedin';
 import { startAbeja } from './services/abeja';
 import { startTraerTrasPublicar } from './services/traerTrasPublicar';
 import { startNewsletterMetricas } from './services/metricasNewsletter';
+import { startFotoListasBrevo } from './services/listasBrevo';
 import { basicAuthMiddleware, identidadDe } from './middleware/basicAuth';
 import rastroRouter from './routes/rastro';
 import gateProxyRouter from './routes/gateProxy';
@@ -40,6 +41,7 @@ import outliersRouter from './routes/outliers';
 import pillarsRouter from './routes/pillars';
 import semanaRouter from './routes/semana';
 import newsletterRouter from './routes/newsletter';
+import metricasRouter from './routes/metricas';
 import usadoRouter from './routes/usado';
 import mcpRouter from './mcp/http';
 
@@ -90,6 +92,8 @@ app.use('/api/outliers', outliersRouter);
 app.use('/api/pillars', pillarsRouter);
 app.use('/api/semana', semanaRouter);
 app.use('/api/newsletter', newsletterRouter);
+// Métricas contra objetivos y el embudo del contenido (2026-12-01). Con API_TOKEN la leen las rutinas.
+app.use('/api/metricas', metricasRouter);
 // Lo ya usado en correos y posts, para los validadores (2026-11-24). Con el token de máquinas.
 app.use('/api/usado', usadoRouter);
 // El MCP por HTTP. Va DESPUES del basicAuthMiddleware (montado arriba), asi que
@@ -149,6 +153,8 @@ runMigrations()
     startTraerTrasPublicar();
     // Lee las campanas de Brevo (cada 6 h) y barre los clics por contacto (cada dia, 07:00 Madrid).
     startNewsletterMetricas();
+    // Guarda una vez al dia el total de las listas 15, 27 y 28 de Brevo (altas y bajas por fecha).
+    startFotoListasBrevo();
     // Reprocesa el pilar del historico SOLO si han cambiado las reglas de
     // services/pillar.ts (guarda de version en app_state). No bloquea el
     // arranque y no corre a diario: el disparador es el cambio de reglas.

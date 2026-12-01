@@ -100,7 +100,7 @@ El fin es un embudo: cada correo demuestra valor con datos reales. El lector va 
 3. **Elige las 5 a 8 mejores**, genera el Excel de la semana (`scripts/radar-excel.py`) y lo deja listo para colgar en `neety.com/para-ti/inversiones-AAAA-Wnn`, sin indexar.
    - *Llamada del constructor:* cómo se sube el archivo al repo `landing` (PR o publicación directa).
 4. **Escribe el correo**, lo monta con su HTML y lo sube a la página Newsletter como `borrador` con `neety_newsletter_publicar`. En el porqué dice qué filas son nuevas y de qué fuente sale cada una.
-5. **Crea la campaña en Brevo como borrador, sin programar**: listas 15, 16 y 19, excluyendo «En bienvenida». La vincula con `neety_newsletter_vincular`. No la programa ni la envía: si quedara programada, saldría sola salvo que alguien la parase, y eso es la opción que se descartó.
+5. **Crea la campaña en Brevo como borrador, sin programar**: listas 15, 16 y 19, excluyendo «En bienvenida». La vincula con `neety_newsletter_vincular`. No la programa ni la envía: si quedara programada, saldría sola salvo que alguien la parase, y eso es la opción que se descartó. **Superado el 01/12/2026:** Iker decidió que la rutina la deje programada si pasan sus comprobaciones (`contenido/rutinas/newsletter.md`, paso 7).
 6. **Le deja a Iker un resumen corto**: cuántas inversiones, cuáles van en el correo, qué dudas hay en los datos y el enlace a la página Newsletter.
 
 **Lo que hace Iker el lunes:** revisa las filas y el correo en la página Newsletter, lo aprueba y programa la campaña en Brevo para el martes a las 09:05. Si se lo pide a Claude en la conversación, la programa Claude. Si algo está mal, lo dice y se corrige antes.
@@ -118,7 +118,7 @@ El fin es un embudo: cada correo demuestra valor con datos reales. El lector va 
   3. **Si el lector no dice qué vende**, el borrador se lo pregunta en una línea. Esa respuesta es el sector que servirá para filtrar en la fase siguiente.
   4. **Apunta cada respuesta en `newsletter/respuestas.md`**: quién (correo enmascarado en el resumen), qué empresa pidió, su sector si lo dijo, la fecha y si ya se le contestó.
   5. **Avisa a Iker** cuando alguien pide su segunda empresa o pregunta por Neety: *«este está para la reunión»*. La reunión la propone Iker en persona, no la rutina.
-  6. **Los «sí» de la lista 23** los deja en una lista para que Iker los pase a la lista 15.
+  6. **Los «sí» de la lista 23** los deja en una lista para que Iker los pase a la lista 15. **Superado el 30/11-01/12/2026:** la rutina da de alta ella misma a quien responde «sí», por `neety.com/api/lead` (`contenido/rutinas/respuestas.md`, paso 4b).
 - No escribe en el CRM en la v1. Si Iker quiere, el paso 5 puede crear la ficha más adelante.
 
 ### 4.5 · La medición

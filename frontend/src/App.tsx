@@ -8,6 +8,7 @@ import Inspiration from './pages/Inspiration'
 import Accounts from './pages/Accounts'
 import Semana from './pages/Semana'
 import Newsletter from './pages/Newsletter'
+import Metricas from './pages/Metricas'
 import { useTheme } from './theme'
 
 export default function App() {
@@ -93,6 +94,7 @@ export default function App() {
           <Route path="/inspiration" element={<Inspiration />} />
           <Route path="/semana" element={<Semana />} />
           <Route path="/newsletter" element={<Newsletter />} />
+          <Route path="/metricas" element={<Metricas />} />
         </Routes>
       </main>
     </div>

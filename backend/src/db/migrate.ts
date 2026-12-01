@@ -1499,6 +1499,47 @@ const migracionSemana = `
   );
   CREATE INDEX IF NOT EXISTS idx_abeja_pendientes ON abeja_acciones (programado_para) WHERE estado = 'pendiente';
   CREATE INDEX IF NOT EXISTS idx_abeja_post ON abeja_acciones (semana_post_id);
+
+  -- Objetivos de la pestaña Métricas (2026-12-01). Una fila por métrica y por el
+  -- mes DESDE el que vale ('AAAA-MM'), o 'defecto' para todo lo anterior. Un mes
+  -- usa la fila más reciente que no sea posterior a él. valor NULL = sin fijar.
+  -- Los porcentajes van en tanto por uno (0.35 = 35 %).
+  CREATE TABLE IF NOT EXISTS objetivos_metricas (
+    metrica TEXT NOT NULL,
+    mes TEXT NOT NULL CHECK (mes = 'defecto' OR mes ~ '^[0-9]{4}-(0[1-9]|1[0-2])$'),
+    valor NUMERIC,
+    cambiado_por TEXT,
+    cambiado_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    PRIMARY KEY (metrica, mes)
+  );
+  -- Los iniciales, decididos por Iker el 01/12/2026. ON CONFLICT: un cambio
+  -- hecho desde la página no se pisa en el siguiente arranque.
+  INSERT INTO objetivos_metricas (metrica, mes, valor, cambiado_por) VALUES
+    ('impresiones', 'defecto', 650000, 'objetivo inicial (01/12/2026)'),
+    ('clics_enlace', 'defecto', NULL, 'objetivo inicial (01/12/2026)'),
+    ('leads', 'defecto', 100, 'objetivo inicial (01/12/2026)'),
+    ('altas', 'defecto', 100, 'objetivo inicial (01/12/2026)'),
+    ('altas_newsletter', 'defecto', 30, 'objetivo inicial (01/12/2026)'),
+    ('demos_solicitudes', 'defecto', 20, 'objetivo inicial (01/12/2026)'),
+    ('demos_con_hora', 'defecto', 15, 'objetivo inicial (01/12/2026)'),
+    ('nl_apertura', 'defecto', 0.35, 'objetivo inicial (01/12/2026)'),
+    ('nl_clic', 'defecto', 0.05, 'objetivo inicial (01/12/2026)'),
+    ('nl_bajas', 'defecto', NULL, 'objetivo inicial (01/12/2026)')
+  ON CONFLICT (metrica, mes) DO NOTHING;
+
+  -- Foto diaria de las listas de Brevo (2026-12-01): Brevo no da altas ni bajas
+  -- por fecha, así que se guarda el total de cada lista una vez al día y la
+  -- variación sale de restar fotos.
+  CREATE TABLE IF NOT EXISTS brevo_listas_diario (
+    dia DATE NOT NULL,
+    lista INT NOT NULL,
+    nombre TEXT,
+    suscritos INT,
+    unicos INT,
+    bloqueados INT,
+    leido_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    PRIMARY KEY (dia, lista)
+  );
 `;
 
 export async function runMigrations() {

@@ -3,10 +3,13 @@ import { Link } from 'react-router-dom';
 /**
  * LinkedIn / Newsletter (2026-11-20): los dos canales de contenido, cada uno en
  * su página. Va en la cabecera de /semana y de /newsletter; la newsletter no
- * tiene enlace en la barra de navegación.
+ * tiene enlace en la barra de navegación. Métricas (2026-12-01): los dos canales
+ * contra sus objetivos, en /metricas.
  */
-export default function CanalSelector({ actual }: { actual: 'linkedin' | 'newsletter' }) {
-  const opcion = (to: string, canal: 'linkedin' | 'newsletter', texto: string) => {
+type Canal = 'linkedin' | 'newsletter' | 'metricas';
+
+export default function CanalSelector({ actual }: { actual: Canal }) {
+  const opcion = (to: string, canal: Canal, texto: string) => {
     const activo = canal === actual;
     return (
       <Link
@@ -24,6 +27,7 @@ export default function CanalSelector({ actual }: { actual: 'linkedin' | 'newsle
     <nav aria-label="Canal" className="inline-flex gap-0.5 p-1 rounded-full bg-bg-card border border-border shadow-sm">
       {opcion('/semana', 'linkedin', 'LinkedIn')}
       {opcion('/newsletter', 'newsletter', 'Newsletter')}
+      {opcion('/metricas', 'metricas', 'Métricas')}
     </nav>
   );
 }

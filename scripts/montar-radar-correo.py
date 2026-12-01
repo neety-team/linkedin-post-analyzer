@@ -51,7 +51,7 @@ CCAA = {
     'Araba': 'País Vasco', 'Gipuzkoa': 'País Vasco', 'Bizkaia': 'País Vasco', 'La Rioja': 'La Rioja',
     'Ceuta': 'Ceuta', 'Melilla': 'Melilla',
 }
-OFICIAL = re.compile(r'\b(BOE|BOCYL|BOJA|BOA|BOPA|BOC|BOIB|BORM|BOPV|DOGC|DOGV|DOCM|DOE|BOR|BOCM)\b|'
+OFICIAL = re.compile(r'\b(BOE|BOCYL|BOJA|BOA|BOPA|BOC|BOIB|BORM|BOPV|DOG|DOGC|DOGV|DOCM|DOE|BOR|BOCM|BON|BOPZ)\b|'
                      r'Bolet[ií]n Oficial|Diario Oficial', re.I)
 
 
@@ -86,7 +86,12 @@ def importe(senal):
 
 def provincia(ubicacion):
     m = re.search(r'\(([^)]+)\)\s*$', ubicacion)
-    return m.group(1).strip() if m else ubicacion.strip()
+    if m:
+        return m.group(1).strip()
+    # Celdas sin «Municipio (Provincia)» (2026-12-01): «Provincia de Toledo» cuenta como Toledo y
+    # «Valladolid y Palencia» como la primera provincia, para no inflar el número de comunidades.
+    u = re.sub(r'^Provincia de\s+', '', ubicacion.strip())
+    return re.split(r'\s+y\s+|,', u)[0].strip()
 
 
 def negritas(s):
@@ -207,7 +212,7 @@ def main():
     # 9 · solo para quien llega por el Radar
     if a.solo_radar:
         p.append(f'<tr><td style="padding:0 32px 24px;font-size:13px;line-height:1.6;color:{SUAVE};">'
-                 'Te llega porque te apuntaste al Radar. Si también quieres el correo semanal sobre a quién vender, '
+                 'Te llega porque te apuntaste al Radar. Si también quieres las Inversiones de la semana, cada martes, '
                  'responde a este correo con un «sí».</td></tr>')
     p.append('</table>')
     if a.pie:

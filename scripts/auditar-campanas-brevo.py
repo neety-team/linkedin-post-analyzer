@@ -53,7 +53,9 @@ def revisar(c):
     # todos van a Luma/forward, el seguimiento UTM va APAGADO a proposito y la
     # identidad viaja en utm_source (email-marketing §1). Falso positivo del 22/09.
     enlaces_web = [e for e in re.findall(r'href="(https?://[^"]+)"', c.get("htmlContent") or "")
-                   if "luma.com" not in e and "forward.neety.com" not in e
+                   # solo nuestra web: las fuentes del Radar (boletines, prensa) no llevan UTM (01/12)
+                   if "neety.com" in e
+                   and "luma.com" not in e and "forward.neety.com" not in e
                    and "unsubscribe" not in e.lower() and "{{" not in e
                    # con el seguimiento apagado, el UTM va escrito a mano en el href (22/09)
                    and "utm_campaign=" not in e]

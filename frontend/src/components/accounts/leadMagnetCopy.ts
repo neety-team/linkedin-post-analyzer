@@ -290,6 +290,18 @@ const CATALOGO: RecursoDef[] = [
       'la sesion en video', 'acaba de enterrarlo',
     ],
   },
+  {
+    // DIRECTOR COMERCIAL (2026-12-02). Recurso NUEVO: la guia de Claude para directores
+    // comerciales, 11 encargos. La palabra va DENTRO de la imagen del post (`DIRECTOR`), asi
+    // que al post lo reconocen las PISTAS. Ninguna esta en otra entrada del catalogo.
+    link: 'https://neety.com/academia/director-comercial?utm_source=linkedin&utm_medium=dm&utm_campaign=leadmagnet-director-03dic&utm_content=iker',
+    topic: 'la guía de Claude para directores comerciales',
+    claves: ['director'],
+    pistas: [
+      'claude para directores comerciales', '11 encargos', 'plan comercial del ano que viene',
+      '1:1 con cada comercial', 'plan de 30 dias',
+    ],
+  },
 ];
 
 const RECURSOS: Record<string, Recurso> = Object.fromEntries(

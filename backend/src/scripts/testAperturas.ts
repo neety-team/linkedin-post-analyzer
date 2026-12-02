@@ -10,7 +10,7 @@
  *
  *   npx tsx src/scripts/testAperturas.ts
  */
-import { detectarAperturaGenerica, detectarRespuestaBorde, faltaElGracias, faltaElReconocimiento, respuestaAHostilMal, tomaEnSerioLaBroma, esEstirada, limitarEstiradas, contarEstiradas, ponerEmojiAlFinal, quitarEmojis, comillasDeArranque, problemaDeEstilo, estirarUna, desestirarTodo, buildPrompt, recordarApertura, quitarComaAntesDeY, forzarEstirada, asentimientosAlPrincipio, incisoDeAsentir, alargadaFueraDeSitio, quitarIncisosSueltos, daPorHechoQueViene, inventaCondicionesDelEvento, graciasSeco, ponerTildesSeguras, eventoInventado, recortarEventoInventado, recortarFraseDelEvento, normalizarNombreInicial } from '../services/replyGenerator';
+import { escribeSobrio, detectarAperturaGenerica, detectarRespuestaBorde, faltaElGracias, faltaElReconocimiento, respuestaAHostilMal, tomaEnSerioLaBroma, esEstirada, limitarEstiradas, contarEstiradas, ponerEmojiAlFinal, quitarEmojis, comillasDeArranque, problemaDeEstilo, estirarUna, desestirarTodo, buildPrompt, recordarApertura, quitarComaAntesDeY, forzarEstirada, asentimientosAlPrincipio, incisoDeAsentir, alargadaFueraDeSitio, quitarIncisosSueltos, daPorHechoQueViene, inventaCondicionesDelEvento, graciasSeco, ponerTildesSeguras, eventoInventado, recortarEventoInventado, recortarFraseDelEvento, normalizarNombreInicial } from '../services/replyGenerator';
 import { primerasDos, aperturaHueca, criticaNuestroPost } from '../services/commentGenerator';
 
 let fallos = 0;
@@ -75,12 +75,38 @@ const base = {
 const arranques = new Set<string>();
 let conArranque = 0;
 for (let i = 0; i < 400; i++) {
-  const { prompt, arranque } = buildPrompt(base as any, 'cercano');
+  const { prompt, arranque } = buildPrompt(base as any, 'medio');
   if (prompt.includes('ARRANQUE OBLIGATORIO')) conArranque++;
   arranques.add(arranque);
 }
 ok(conArranque === 400, 'los 400 prompts llevan arranque obligatorio', `${conArranque}/400`);
 ok(arranques.size >= 8, 'el sorteo reparte entre 8 arranques o mas', `${arranques.size} distintos`);
+
+// 4b. LA VOZ DE IKER (2026-12-02): racional y sencilla, palabras enteras y
+//     emoji solo a veces, menos aun a quien escribe sobrio.
+console.log('\n4b · voz de Iker: sin alargar, sin efecto y copiando el registro');
+{
+  let estiradas = 0, emojiSobrio = 0, emojiVivo = 0;
+  const arr = new Set<string>();
+  const gracias = new Set<string>();
+  for (let i = 0; i < 2000; i++) {
+    const s = buildPrompt({ ...base, commentText: 'Comparar con Serbia no dice gran cosa' } as any, 'cercano');
+    const v = buildPrompt({ ...base, commentText: 'Gran post Iker!! 👏' } as any, 'cercano');
+    if (s.estirar || v.estirar) estiradas++;
+    if (s.conEmoji) emojiSobrio++;
+    if (v.conEmoji) emojiVivo++;
+    arr.add(s.arranque);
+    gracias.add(v.thanks);
+  }
+  ok(estiradas === 0, 'nunca toca alargar una palabra', String(estiradas));
+  ok(emojiSobrio < 320, 'a un comentario sobrio casi nunca le toca emoji', `${emojiSobrio}/2000`);
+  ok(emojiVivo > 600 && emojiVivo < 1000, 'a uno efusivo, a veces', `${emojiVivo}/2000`);
+  ok(arr.size >= 5, 'y el arranque sigue rotando', `${arr.size} distintos`);
+  ok(![...arr].some((a) => a.startsWith('una negacion') || a.startsWith('una reaccion')), 'sin arranques de golpe de efecto');
+  ok(![...gracias].some((g) => /graciaa|cariño|plain/.test(g)), 'los gracias van con la palabra entera', [...gracias].join(' · '));
+  ok(escribeSobrio('No entiendo el motivo.') && !escribeSobrio('Grande!') && !escribeSobrio('jajaja muy bueno'), 'escribeSobrio distingue el registro');
+  ok(!faltaElReconocimiento('No entiendo el motivo', 'Ana Pérez quizá no lo expliqué bien, la idea era comparar con un país entero.'), '"quizá no lo expliqué bien" cuenta como reconocer');
+}
 
 // 5. MEMORIA DE TANDA. Es lo que evita que 20 respuestas del mismo post abran
 //    parecido: cada llamada es independiente y no sabe que dijo la anterior.

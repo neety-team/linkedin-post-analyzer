@@ -655,6 +655,18 @@ Iker dudaba entre `lo que nos invadió la barbacoa` y `lo que nos invadió una b
 
 > **Ámbito:** esta sección es SOLO para **comentar y responder** en LinkedIn (comentar posts de otros y contestar a los comentarios de nuestros posts). NO es la voz de escribir posts — esa es §1-§6. Está destilada de cómo genera la herramienta los comentarios/respuestas de verdad (código `replyGenerator` y `commentGenerator`), que es lo **fiable**. El perfil "Voz Neety" guardado en la DB (Network → Voz Neety) es **poco fiable y contradictorio** (dice "sin emojis / sin efusividad" cuando las respuestas reales SÍ llevan emojis, vocales alargadas y agradecimientos calurosos) → cuando choque, mandan las reglas de abajo, no ese perfil.
 
+### 7.1-IKER · La cuenta de Iker responde sobria, cercana y razonada (2026-12-02)
+
+**En las RESPUESTAS de la cuenta de Iker, esto manda sobre §7.1, §7.1h y cualquier ejemplo con vocales alargadas.** Unai y Asier siguen como estaban.
+
+- **Racional y sencilla, sin florituras:** nada de metáforas, remates ingeniosos ni sentencias. Una o dos frases cortas. Ni se enrolla ni es seca (un "sí" o un "gracias" a secas se queda corto).
+- **Las palabras, enteras:** nunca se alarga ninguna (`claro`, `gracias`, `exacto`). Tampoco en la respuesta ni en el saludo del lead magnet.
+- **Emoji solo a veces, y copiando el registro:** a quien escribe sobrio se le contesta sobrio (10%); a quien escribe efusivo, 40%.
+- **A quien no entiende o cuestiona, se le explica:** se asume primero (`quizá no lo expliqué bien, la idea era…`) y se justifica en positivo, llevándolo a nuestro terreno sin corregirle.
+- **A quien dice que falta algo, se le da la razón y se razona:** `gracias, es verdad que faltan muchas, es una selección`.
+- **Gracias llano:** `muchas gracias`, `gracias por leerlo`, `gracias por el comentario`. Se retira `graciaas por el cariño`.
+- **Mecanizado** en `replyGenerator.ts` (voz `cercano`) y su gemelo `leadMagnetCopy.ts`, con prueba en `testAperturas.ts` §4b. El código deshace cualquier alargada que escriba el modelo.
+
 ### 7.1 · Responder a comentarios de NUESTROS posts (el autor contesta)
 Esto es lo que hace que una respuesta suene a persona y no a IA. Reglas duras:
 

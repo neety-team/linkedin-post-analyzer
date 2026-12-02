@@ -559,7 +559,8 @@ function stretchLastVowel(word: string, total: number): string {
 //   sobrio (Unai) > medio (Asier) > cercano (Iker)
 //
 // Unai es el FUNDADOR: firma él y nuestro lector es un director industrial de
-// ~50 años, así que "Holaaaa" no es él. Iker es el más cercano de los tres.
+// ~50 años, así que "Holaaaa" no es él. Iker es el más cercano de los
+// tres, pero escribe las palabras enteras: no alarga ninguna (2026-12-02).
 //
 // TWIN: backend/src/services/replyGenerator.ts tiene la misma escala
 // (voiceForAuthor) para las respuestas a comentarios. Son paquetes separados
@@ -618,10 +619,9 @@ export function buildReply(
 
   let text = chosen.text;
   // Stretch roughly 2 of every 3 eligible replies — always is try-hard.
-  if (chosen.stretch && rng() < 0.66) {
-    // Unai y Asier paran en "Enviadoo"; Iker mantiene los 2-3 de siempre.
-    const total = voice === 'cercano' ? 2 + Math.floor(rng() * 2) : 2;
-    text = stretchLastVowel(text, total);
+  // Iker ('cercano') no alarga ninguna palabra (2026-12-02): "Enviado" entero.
+  if (chosen.stretch && voice !== 'cercano' && rng() < 0.66) {
+    text = stretchLastVowel(text, 2);
   }
   // "!" on about half. Some variants read better flat ("Ya está").
   if (rng() < 0.5) text += '!';
@@ -736,13 +736,12 @@ function baseGreeting(location: string | null | undefined, rng: () => number): s
 // mail-merge open into something a person would type. For "Ey" the letter that
 // stretches is the y, not a vowel, so it's handled apart.
 //
-// `total` counts the final letters, so it lines up with buildReply. Sober is a
-// flat 2 ("Holaa", "Eyy", "Kaixoo"); 'cercano' (Iker) keeps 3–4, which is what this has
-// always produced.
-function stretchGreeting(g: string, rng: () => number, voice: Voice): string {
-  const total = voice === 'cercano' ? 3 + Math.floor(rng() * 2) : 2;
-  if (/y$/i.test(g)) return g + 'y'.repeat(Math.max(0, total - 1));
-  return stretchLastVowel(g, total);
+// Two final letters ("Holaa", "Eyy", "Kaixoo") for everyone except Iker
+// ('cercano'), who writes the whole word: "Hola" (2026-12-02).
+function stretchGreeting(g: string, voice: Voice): string {
+  if (voice === 'cercano') return g;
+  if (/y$/i.test(g)) return g + 'y';
+  return stretchLastVowel(g, 2);
 }
 
 // ──────────────────────────────── DM variants ────────────────────────────────
@@ -793,7 +792,7 @@ export interface DmInput {
 // than risking a wrong name.
 export function buildDm(input: DmInput): string {
   const rng = input.rng ?? Math.random;
-  const g = stretchGreeting(baseGreeting(input.location, rng), rng, input.voice ?? 'medio');
+  const g = stretchGreeting(baseGreeting(input.location, rng), input.voice ?? 'medio');
   const name = firstName(input.name);
   const open = name ? `${g} ${name}!` : `${g}!`;
   // replaceAll with a function: a plain string replacement would interpret
@@ -926,7 +925,7 @@ const NINJA_DM =
 // con su zona y su LinkedIn, y cierra con el spam ninja hacia agendar.
 export function buildListaDm(input: ListaInput): string {
   const rng = input.rng ?? Math.random;
-  const g = stretchGreeting(baseGreeting(input.location, rng), rng, input.voice ?? 'medio');
+  const g = stretchGreeting(baseGreeting(input.location, rng), input.voice ?? 'medio');
   const name = firstName(input.name);
   const open = name ? `${g} ${name}!` : `${g}!`;
   const n = input.companies.length;

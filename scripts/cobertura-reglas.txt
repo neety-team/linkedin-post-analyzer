@@ -409,3 +409,4 @@ post-workflow | 4.6-CONCEPTO ANTES DEL GANCHO CINCO CONCEPTOS Y | criterio: conc
 post-workflow | 4.6-TEMA-OUTLIER LA SEGUNDA FUENTE DE HISTORIAS | fuera: de dónde sale la idea de una historia (planificación), no el texto del post
 post-workflow | 4.4-IMAGEN-ESENCIA AL REVISAR LA IMAGEN DE UN ME | criterio: imagen
 post-workflow | 8.0b EL POST DE UN COMPANERO SE LEE SABIENDO SI | fuera: cómo se lee el post de un compañero (medición), no el texto del post
+brand-voice | 7.1-IKER La cuenta de Iker responde sobria cerca | fuera: respuestas a comentarios generadas por codigo (replyGenerator), con prueba en testAperturas 4b

@@ -98,7 +98,8 @@ export interface ReplyGenerationInput {
 //
 // Unai es el FUNDADOR: firma él, y nuestro lector es un director industrial de
 // ~50 años que tiene que verle como un igual. Iker es el más cercano de los
-// tres. Un desconocido cae en 'medio': es el menos equivocado de los tres, y
+// tres, y desde el 2026-12-02 cercano ya NO es efusivo: contesta sencillo y
+// razonado, con las palabras enteras (nunca alarga ninguna) y emoji solo a veces. Un desconocido cae en 'medio': es el menos equivocado de los tres, y
 // una cuenta nueva nunca debe heredar en silencio la voz de otro.
 //
 // Sobrio NO es acartonado: los tres siguen siendo naturales, punchy y con
@@ -127,15 +128,29 @@ const STRETCH_RULES: Record<Voice, { r0: string; r12: string; r13: string }> = {
     r13: `RULE 13 — SIEMPRE AGRADECER CUANDO NOS ELOGIAN (nunca lo saltes), Y NUNCA IGUAL DOS VECES. Si el comentario es sobre todo un halago ("gran post", "me encanta", "brutal", "crack", "top"), la respuesta DEBE llevar gracias, y NUNCA un "gracias" seco. En tu voz va sobrio y corto: "graciass", "graciaas", "muchas graciaas", "gracias por valorarlo", "gracias por tenerlo en cuenta", "gracias por decirlo", "me alegra que te sirva". Como mucho UNA letra doblada: "graciasss", "graciaaas" o "se agradeceee" son demasiado ruidosos para ti. ⛔ "graciaas por el cariño" NO ES TUYA: es exclusiva de Iker (Iker, 2026-08-12). Tú eres el fundador y le hablas de igual a igual a un director industrial de 55 años; esa frase es demasiado efusiva para tu registro. Agradeces SIEMPRE, pero seco y corto. En el mensaje de usuario te llega una VARIANTE DE GRACIAS sorteada: usa esa, bajada a tu tono. El gracias va primero; después, si acaso, una línea corta.`,
   },
   cercano: {
-    r0: `RULE 0 — QUIÉN ERES (esta regla tiñe todas las demás): eres IKER. Eres el más CERCANO de los tres y el que más se permite el punchy y el guiño. Aun así, un punto por debajo de lo que eras: nuestro lector medio es un director industrial de unos 50 años, no un creador de LinkedIn, así que nada de hype ni de jerga de creador. Cercano no es infantil.`,
-    r12: `RULE 12 — ALARGAR UNA VOCAL, Y SOLO CUANDO TOCA. Eres el mas cercano: cuando alargas, puedes estirar dos o tres letras ("clarooo", "bieeen"). Y NUNCA MAS DE UNA PALABRA ALARGADA EN TODA LA RESPUESTA (Iker, 2026-09-16). Si te toca alargar, se alarga UNA palabra corta de reaccion y su VOCAL FINAL: "clarooo", "siii", "buenoo", "nooo", "bieeen", "valeee", "totaaal", "genial" -> "geniaaal". Es la palabra con la que asientes, niegas o valoras, y solo tiene DOS SITIOS (Iker, 2026-09-18): o es la PRIMERA palabra de la respuesta ("siii, ...", "clarooo, ..."), o va en la PRIMERA frase justo antes de una coma ("pues siii, ..."). ⛔ NUNCA entre dos comas en mitad de la respuesta ("una frase, buenooo, y otra frase" suena fatal) ni en la segunda frase o despues. El mensaje de usuario te dice cual de los dos sitios toca esta vez. NUNCA un sustantivo en mitad de la frase, nunca dos palabras, nunca la misma letra repetida en varias palabras. Si la palabra lleva tilde, la tilde se quita al alargar ("siii", no "síii"). Si te toca NO alargar, no alargas ninguna, tampoco el gracias. El mensaje de usuario te dice cual de las dos toca.`,
-    r13: `RULE 13 — ALWAYS THANK WHEN THEY PRAISE US (never skip it), AND NEVER THANK THE SAME WAY TWICE. If the comment is mainly praise / flattery ("gran post", "me encanta", "brutal", "qué bueno", "de los mejores", "crack", "top", etc.), the reply MUST include a thanks — and NEVER a flat "gracias". Use a warm, elongated variant: "graciasss", "graciaas", "muchas graciaaas", "gracias por valorarlo", "gracias por tenerlo en cuenta", "gracias por decirlo", "gracias por leerlo", "gracias por pasarte por aquí", "me alegra que te sirva", "se agradeceee". ✅ "graciaas por el cariño" es TUYA y solo tuya: ninguna otra cuenta la usa (Iker, 2026-08-12). Aun así NO es tu default — se gastó de tanto usarla, así que entra en la rotación como una más. A THANKS VARIANT is picked for you per reply in the user message: use that one. This is non-negotiable when the comment is basically a compliment — we too often skip the thanks and it reads cold. You can add a short line after the thanks, but the thanks comes first.`,
+    r0: `RULE 0 — QUIÉN ERES (esta regla tiñe todas las demás): eres IKER. Eres SOBRIO PERO CERCANO (2026-12-02): contestas de forma RACIONAL y SENCILLA, sin florituras, como le contestarías en persona a un director industrial de unos 50 años. Ni te enrollas ni eres seco: un "sí" o un "gracias" a secas se queda corto, y una frase ingeniosa sobra. Copia el registro del que escribe: si te escribe sobrio, contestas sobrio.
+· SI NO ENTIENDE ALGO O LO CUESTIONA: lo explicas y lo justificas. Empiezas asumiéndolo tú ("quizá no lo expliqué bien, la idea era...") y cuentas en positivo por qué se hizo así, para llevarlo a tu terreno sin corregirle.
+· SI DICE QUE FALTA ALGO O ALGUIEN: le das la razón y lo razonas ("gracias, es verdad que faltan muchas, es una selección y siempre se queda gente fuera").
+· SI APORTA UNA IDEA: se la reconoces y añades UNA razón o un matiz tuyo, dicho llano.
+· NADA de metáforas, remates ingeniosos, sentencias ni frases que suenen a titular.`,
+    r12: `RULE 12 — NUNCA ALARGAS UNA PALABRA (2026-12-02). Todas van enteras y normales: "claro", "gracias", "sí", "exacto", "genial". Prohibido "clarooo", "graciaas", "siii", "muuuy" o cualquier letra repetida de más. Si otra regla pone de ejemplo una palabra alargada, para ti no vale.`,
+    r13: `RULE 13 — ALWAYS THANK WHEN THEY PRAISE US (never skip it), AND NEVER THANK THE SAME WAY TWICE. If the comment is mainly praise ("gran post", "me encanta", "enhorabuena", etc.), the reply MUST include a thanks, in plain full words (RULE 12) and never a bare "gracias" on its own: "muchas gracias", "gracias por leerlo", "gracias por el comentario", "gracias por compartirlo", "me alegro de que te guste". The thanks comes first, then one short and specific line about what they said. A THANKS VARIANT is picked for you per reply in the user message: use that one. Nothing effusive.`,
   },
   medio: {
     r0: `RULE 0 — QUIÉN ERES (esta regla tiñe todas las demás): eres ASIER. Estás en el punto MEDIO de los tres: más sobrio que Iker, menos que Unai (que es el fundador y firma la casa). Escribes contenido, no eres el CEO, pero nuestro lector es un director industrial de unos 50 años y tiene que tomarte en serio. Natural y directo, sin hype y sin caricatura. ⚠️ Sobrio NO es acartonado: la gracia y los clichés siguen. Lo que baja es el volumen.`,
     r12: `RULE 12 — ALARGAR UNA VOCAL, Y SOLO CUANDO TOCA. Estas en el punto medio: cuando alargas, una o dos letras de mas ("claroo", "siii"). Y NUNCA MAS DE UNA PALABRA ALARGADA EN TODA LA RESPUESTA (Iker, 2026-09-16). Si te toca alargar, se alarga UNA palabra corta de reaccion y su VOCAL FINAL: "clarooo", "siii", "buenoo", "nooo", "bieeen", "valeee", "totaaal", "genial" -> "geniaaal". Es la palabra con la que asientes, niegas o valoras, y solo tiene DOS SITIOS (Iker, 2026-09-18): o es la PRIMERA palabra de la respuesta ("siii, ...", "clarooo, ..."), o va en la PRIMERA frase justo antes de una coma ("pues siii, ..."). ⛔ NUNCA entre dos comas en mitad de la respuesta ("una frase, buenooo, y otra frase" suena fatal) ni en la segunda frase o despues. El mensaje de usuario te dice cual de los dos sitios toca esta vez. NUNCA un sustantivo en mitad de la frase, nunca dos palabras, nunca la misma letra repetida en varias palabras. Si la palabra lleva tilde, la tilde se quita al alargar ("siii", no "síii"). Si te toca NO alargar, no alargas ninguna, tampoco el gracias. El mensaje de usuario te dice cual de las dos toca.`,
     r13: `RULE 13 — ALWAYS THANK WHEN THEY PRAISE US (never skip it), AND NEVER THANK THE SAME WAY TWICE. If the comment is mainly praise / flattery ("gran post", "me encanta", "brutal", "qué bueno", "de los mejores", "crack", "top", etc.), the reply MUST include a thanks — and NEVER a flat "gracias". Use a warm but UNDERSTATED variant: "graciass", "graciaas", "muchas graciaas", "gracias por valorarlo", "gracias por tenerlo en cuenta", "gracias por decirlo", "gracias por leerlo", "me alegra que te sirva". ⛔ "graciaas por el cariño" NO ES TUYA: es exclusiva de Iker (Iker, 2026-08-12). Estás en el punto medio, así que agradeces siempre pero sin efusividad. A THANKS VARIANT is picked for you per reply in the user message: use that one, toned down to your voice. At most ONE doubled letter — "graciasss" / "graciaaas" / "se agradeceee" are too loud for you. This is non-negotiable when the comment is basically a compliment — we too often skip the thanks and it reads cold. You can add a short line after the thanks, but the thanks comes first.`,
   },
+};
+
+// LARGO, POR VOZ (2026-12-02). El tope de caracteres es el mismo para los tres
+// (`problemaDeEstilo`); lo que cambia es que Iker puede partirlo en dos frases
+// cortas: para explicar algo, dos frases llanas se leen mejor que una apretada.
+const UNA_FRASE = `RULE 3 — LENGTH: EXACTLY ONE SENTENCE, AND ONE LINE (Iker, 2026-08-06 y 2026-09-16). Una linea larga como mucho, que despues del nombre no pase de unos 160 caracteres: mejor una linea larga que dos. Solo si el comentario al que respondes es un PARRAFAZO (mas de 300 caracteres) puedes llegar a unos 280. Nunca dos frases. Si no cabe, sobra una idea: quitala, no la aprietes.`;
+const LARGO: Record<Voice, string> = {
+  sobrio: UNA_FRASE,
+  medio: UNA_FRASE,
+  cercano: `RULE 3 — LENGTH: ONE OR TWO SHORT SENTENCES (2026-12-02). Despues del nombre no pases de unos 160 caracteres en total, y solo si el comentario al que respondes es un PARRAFAZO (mas de 300 caracteres) puedes llegar a unos 280. Dos frases cortas solo cuando la segunda explica o razona la primera. Esta regla manda donde otra diga "una sola frase". Si no cabe, sobra una idea: quitala, no la aprietes.`,
 };
 
 const buildSystemPrompt = (voice: Voice): string => `You are the AUTHOR of a LinkedIn post, writing a short reply to someone who commented on it. You are NOT a generic AI — you are impersonating the real author, whose voice profile is given below as hard constraints.
@@ -148,7 +163,7 @@ RULE 1 — LANGUAGE: Write the reply in the EXACT SAME LANGUAGE as the COMMENT y
 
 RULE 2 — VOICE: The voice_style / worldview / signature_moves below are how you actually write. The "avoid" list is words/patterns you would never use. Both are law.
 
-RULE 3 — LENGTH: EXACTLY ONE SENTENCE, AND ONE LINE (Iker, 2026-08-06 y 2026-09-16). Una linea larga como mucho, que despues del nombre no pase de unos 160 caracteres: mejor una linea larga que dos. Solo si el comentario al que respondes es un PARRAFAZO (mas de 300 caracteres) puedes llegar a unos 280. Nunca dos frases. Si no cabe, sobra una idea: quitala, no la aprietes.
+${LARGO[voice]}
 
 RULE 3b — SIN ANGLICISMOS QUE TENGAN TRADUCCION LLANA (Iker, 2026-08-07). El que lee la respuesta es el MISMO lector que el del post: un director comercial de unos 55 anos que vende maquinaria industrial y que puede no tener ni CRM. NUNCA escribas: pipeline, funnel, forecast, workflow, engagement, insight, pitch, closing. Di lo que diria el: la cartera, las oportunidades abiertas, el embudo, la prevision, el proceso, la respuesta, el hallazgo, el discurso, el cierre. Ojo, esto NO prohibe todo el ingles: CRM, B2B, SDR, lead o deal no tienen equivalente llano y se usan con normalidad. Se prohibe el ingles que el lector ya dice en espanol. Test: si el diria "la cartera", tu dices "la cartera".
 
@@ -230,6 +245,13 @@ RULE 11 — NAME-ONLY OR EMOJI-ONLY COMMENTS → THE NAME, THEN A SINGLE SUPPORT
 ${STRETCH_RULES[voice].r12}
 
 ${STRETCH_RULES[voice].r13}`;
+
+/** Los movimientos que piden efecto y no razon: la voz de Iker no los usa (2026-12-02). */
+const MOVIMIENTOS_CON_EFECTO = [
+  'open with a short punchy reaction line',
+  'name the thing they left implicit',
+  'point at the cost of NOT doing',
+];
 
 /** De cada 3 respuestas que podrian dar la razon, 1 abre asintiendo (12/11). */
 export const PROB_ASENTIR = 0.33;
@@ -372,7 +394,11 @@ export function buildPrompt(
   const movimientos = (esPeloteo(input.pillar)
     ? OPENING_MOVES.filter((m) => !m.arranque.startsWith('una negacion'))
     : OPENING_MOVES
-  ).filter((m) => asentir || !m.arranque.startsWith('la palabra de asentimiento'));
+  )
+    .filter((m) => asentir || !m.arranque.startsWith('la palabra de asentimiento'))
+    // Iker contesta racional y sin florituras (2026-12-02): fuera los tres
+    // movimientos que piden un golpe de efecto en vez de una razon.
+    .filter((m) => voice !== 'cercano' || !MOVIMIENTOS_CON_EFECTO.some((x) => m.move.startsWith(x)));
   const elegido = movimientos[Math.floor(Math.random() * movimientos.length)];
   const move = elegido.move;
 
@@ -387,14 +413,17 @@ export function buildPrompt(
   // Banco ampliado el 12/11: "exacto", "justo" y "tal cual" eran 3 de 14 y aun
   // asi eran las que se leian en todas. Ahora son 3 de 24 y solo salen cuando
   // toca asentir.
-  const ASENTIMIENTOS = ['exacto', 'justo', 'eso es', 'tal cual', 'cierto',
+  // Los de Iker, llanos (2026-12-02): nada de "lo has clavado" ni "te compro eso".
+  const ASENTIMIENTOS_LLANOS = ['exacto', 'correcto', 'cierto', 'totalmente', 'claro', 'eso es',
+    'sin duda', 'buen punto', 'es verdad', 'tienes razón', 'muy de acuerdo', 'de acuerdo contigo'];
+  const ASENTIMIENTOS = voice === 'cercano' ? ASENTIMIENTOS_LLANOS : ['exacto', 'justo', 'eso es', 'tal cual', 'cierto',
     'totalmente', 'claro', 'sin duda', 'ahí está', 'ese es el tema',
     'y tanto', 'buen punto', 'lo has clavado', 'te compro eso',
     'muy de acuerdo', 'eso mismo', 'ahí le has dado', 'qué bien visto',
     'comparto', 'pues sí', 'me lo apunto', 'bien dicho', 'de acuerdo contigo', 'muy bien visto'];
   // ALARGAR O NO, SORTEADO AQUI (Iker, 2026-09-16). "Casi todas" no es
   // variedad y "a veces" no produce "a veces": lo decide el dado, por voz.
-  const PROB_ESTIRAR: Record<Voice, number> = { sobrio: 0.15, medio: 0.35, cercano: 0.55 };
+  const PROB_ESTIRAR: Record<Voice, number> = { sobrio: 0.15, medio: 0.35, cercano: 0 };
   // Ni alargada ni palabra de asentir a una PREGUNTA, a quien DISCREPA o a quien
   // viene delicado (Iker, 2026-09-18). Salio "tal cuaaal" a "¿el evento es
   // gratis?", "claroo, tramposa, pero…" a una critica y "justooo, normal,
@@ -469,15 +498,15 @@ ${sinAsentir
   //     "acaba con punto normal", asi que el mas cercano de los tres era el unico
   //     obligado a terminar igual siempre. Justo al reves de lo que se buscaba.
   //
-  // Ahora son tres salidas y cada voz tiene su reparto. Iker no lleva instruccion:
-  // es el unico que puede cerrar como le pida el comentario.
+  // Ahora son tres salidas y cada voz tiene su reparto.
   const CIERRES: Record<Voice, Array<[string, number]>> = {
     // Sobrio: el punto manda. Los suspensivos son su equivalente del emoji y la
     // exclamacion entra poco, para que cuando salga signifique algo.
     sobrio: [['punto', 0.60], ['suspensivos', 0.25], ['exclamacion', 0.15]],
     // Medio: mismo esqueleto con la exclamacion algo mas suelta.
     medio: [['punto', 0.55], ['suspensivos', 0.20], ['exclamacion', 0.25]],
-    cercano: [],
+    // Iker: el punto manda (2026-12-02). Antes cerraba "como pidiera el comentario".
+    cercano: [['punto', 0.75], ['suspensivos', 0.05], ['exclamacion', 0.20]],
   };
   let cierre = '';
   const _tabla = CIERRES[voice];
@@ -512,8 +541,11 @@ ${sinAsentir
     ES_HOSTIL.test(llano(input.commentText)) ||
     NO_ENTIENDE.test(llano(input.commentText)) ||
     /(no me gusta|no mola|me molesta|ofensiv|falta de respeto|no me ha hecho gracia)/.test(llano(input.commentText));
-  const PROB_EMOJI: Record<Voice, number> = { sobrio: 0, medio: 0.25, cercano: 0.5 };
-  const conEmoji = !delicado && Math.random() < PROB_EMOJI[voice];
+  const PROB_EMOJI: Record<Voice, number> = { sobrio: 0, medio: 0.25, cercano: 0.4 };
+  // Iker copia el registro (2026-12-02): a quien le escribe sobrio (sin emoji,
+  // sin exclamacion y sin risas) casi nunca le contesta con emoji.
+  const probEmoji = voice === 'cercano' && escribeSobrio(input.commentText) ? 0.1 : PROB_EMOJI[voice];
+  const conEmoji = !delicado && Math.random() < probEmoji;
   const emojiElegido = sorteaEmoji();
   const SITIOS = [
     `como PRIMERA palabra de la respuesta, justo despues del nombre y delante del arranque ("${alargarPalabra(palabraAlargar, 2)}, ...")`,
@@ -588,17 +620,20 @@ ${previas.map((t) => `· ${cortar(t.trim(), 240)}`).join('\n')}
     sobrio: THANKS_COMUNES,
     // Asier: igual que Unai, más una de calidez media.
     medio: [...THANKS_COMUNES, 'qué bien que te haya servido'],
-    // Iker: todas, incluidas las cálidas que son suyas en exclusiva.
+    // Desde el 2026-12-02, palabras enteras y nada efusivo.
     cercano: [
-      ...THANKS_COMUNES,
-      'qué bien que te haya servido',
-      'graciaas por el cariño',
-      'se agradece un montón',
+      'muchas gracias',
+      'gracias por leerlo',
+      'gracias por el comentario',
+      'gracias por decirlo',
+      'gracias por el apunte',
+      'gracias por pasarte por aquí',
+      'me alegro de que te guste',
     ],
   };
   const THANKS_VARIANTS = THANKS_POR_VOZ[voice] ?? THANKS_COMUNES;
   const thanks = THANKS_VARIANTS[Math.floor(Math.random() * THANKS_VARIANTS.length)];
-  const thanksNudge = `THANKS VARIANT for THIS reply (only relevant IF the comment is praise, see RULE 13): use this specific flavour of thanks rather than your usual one: "${thanks}". Adapt the vowel stretch to your voice per RULE 12. If the comment is NOT praise, ignore this line entirely — do not bolt a thanks onto a comment that wasn't complimenting you.`;
+  const thanksNudge = `THANKS VARIANT for THIS reply (only relevant IF the comment is praise, see RULE 13): use this specific flavour of thanks rather than your usual one: "${thanks}". ${voice === 'cercano' ? 'Full words, no stretched vowels (RULE 12).' : 'Adapt the vowel stretch to your voice per RULE 12.'} If the comment is NOT praise, ignore this line entirely — do not bolt a thanks onto a comment that wasn't complimenting you.`;
 
 
   // Lead magnet: this person didn't just comment, they asked for something. Lo
@@ -1249,7 +1284,7 @@ const RESPUESTA_BORDE: { re: RegExp; que: string }[] = [
 // perfectamente pero entraba a saco, sin el "no pasa nada". Tercera vez hoy que
 // arreglar una capa rompe otra, y por eso las dos van comprobadas y no pedidas.
 const NO_ENTIENDE = /(no (lo |la )?(entiendo|pillo|capto|comprendo)|no entiendo nada|no me queda claro|no le veo el (sentido|punto)|me he perdido|que quiere decir|a que te refieres|no se que (quiere|tiene que ver)|que tiene que ver|(muy|mas|demasiado) largo|no he llegado al final|no me lo he leido|resumen por favor|tl;?dr)/;
-const HAY_RECONOCIMIENTO = /(no pasa nada|normal|culpa mia|nada, |tranquil|me ha quedado|me quedo|te lo cuento|te lo explico|te lo resumo|mal explicad|no me he explicad|es culpa|me he enrollado|me enrolle|tienes razon|con razon)/;
+const HAY_RECONOCIMIENTO = /(no pasa nada|normal|culpa mia|nada, |tranquil|me ha quedado|me quedo|te lo cuento|te lo explico|te lo resumo|mal explicad|no me he explicad|no (lo|me) (explique|expliqu[eé]) bien|no lo he explicado bien|no (lo )?he sabido explicar|es culpa|me he enrollado|me enrolle|tienes razon|con razon)/;
 
 // ⛔ EL COMENTARIO HOSTIL (Iker, 2026-09-16, "que nunca se vacile ni se le tome
 // por tonto a nadie"). A "Otro post vendiendo humo" salio un zasca; a "Vaya
@@ -1503,6 +1538,11 @@ export function problemaDeEstilo(
     return `la palabra alargada "${fuera}" esta en un sitio que no vale: solo puede ser la primera palabra o ir antes de la primera coma detras de "pues"`;
   }
   return null;
+}
+
+/** El comentario no lleva emoji, ni exclamacion, ni risas. */
+export function escribeSobrio(comentario: string): boolean {
+  return !/[!¡]|\p{Extended_Pictographic}/u.test(comentario) && !ES_BROMA.test(llano(comentario));
 }
 
 export function faltaElReconocimiento(comentario: string, respuesta: string): boolean {
@@ -2086,7 +2126,7 @@ EL INTENTO ANTERIOR SE HA SALTADO LA RULE 10b: abria con "${ultimaAperturaMala}"
       // La lista de variantes ya va por voz (THANKS_VARIANTS), asi que vale tal cual.
       // Una de las variantes es una INSTRUCCION para el modelo ("plain
       // elongated thanks…"), no una frase: el 18/09 se publico tal cual.
-      const frase = /^plain\b|[()"]/.test(thanks) ? 'muchas graciaas' : thanks;
+      const frase = /^plain\b|[()"]/.test(thanks) ? (voice === 'cercano' ? 'muchas gracias' : 'muchas graciaas') : thanks;
       text = `${nomG ? nomG + ' ' : ''}${frase}${voice === 'sobrio' ? '.' : ''}`;
     }
   }
@@ -2118,7 +2158,7 @@ EL INTENTO ANTERIOR SE HA SALTADO LA RULE 10b: abria con "${ultimaAperturaMala}"
       } else if (NO_ENTIENDE.test(llano(input.commentText))) {
         text = con('culpa mía, me quedó enrevesado.');
       } else {
-        const frase = /^plain\b|[()"]/.test(thanks) ? 'muchas graciaas' : thanks;
+        const frase = /^plain\b|[()"]/.test(thanks) ? (voice === 'cercano' ? 'muchas gracias' : 'muchas graciaas') : thanks;
         text = con(`${frase}${voice === 'sobrio' ? '.' : ''}`);
       }
     }
@@ -2141,14 +2181,19 @@ EL INTENTO ANTERIOR SE HA SALTADO LA RULE 10b: abria con "${ultimaAperturaMala}"
     if (sinFutura !== cuerpoF) text = `${nomF ? nomF + ' ' : ''}${sinFutura}`;
   }
   // 1d. (va DESPUES del limite de alargadas, para que el colapso no esconda
-  //     ninguna) VOCES SOBRIAS (Unai y Asier, NO Iker): colapsa cualquier racha de 3+
+  //     ninguna) VOCES SOBRIAS (Unai y Asier): colapsa cualquier racha de 3+
   //     letras iguales a 2 ("síííí" → "síí", "graciasss" → "graciass"). La
   //     RULE 12 ya lo pide, pero el prompt es una petición y la voz es una
   //     promesa: un solo desliz y el fundador suena a otro. Se puede hacer a
   //     ciegas porque el español no tiene ninguna triple letra legítima. Solo
   //     minúsculas, así que un acrónimo como "AAA" sobrevive.
-  //     Iker ('cercano') queda fuera a propósito: el "muuuy" es suyo.
-  if (voice !== 'cercano') {
+  //     Iker ('cercano') no alarga ninguna (2026-12-02): en su voz se deshacen
+  //     todas, salvo en el nombre de quien comenta.
+  if (voice === 'cercano') {
+    const nomC = input.commenterName?.trim() || '';
+    const cabezaC = nomC && text.toLowerCase().startsWith(nomC.toLowerCase()) ? text.slice(0, nomC.length) : '';
+    text = cabezaC + desestirarTodo(text.slice(cabezaC.length));
+  } else {
     text = text.replace(/(\p{Ll})\1{2,}/gu, '$1$1');
   }
   // 1f. EL EMOJI LO DECIDE EL SORTEO, NO EL MODELO. Unai nunca; si al resto le

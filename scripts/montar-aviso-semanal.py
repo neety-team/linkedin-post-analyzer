@@ -20,6 +20,11 @@ Todo enlace lleva utm_source=brevo, utm_medium=email, utm_campaign=inversiones-<
 Uso:
   python3 scripts/montar-aviso-semanal.py <semana.md> --excel <url> --gif <url> --alt "..." [--pie] > correo.html
   Imprime por stderr el asunto A y B, la preview y las filas descartadas.
+
+Lo que cambia cada semana (02/12/2026, el mes se planifica como un conjunto: email-marketing §5S-MES):
+  --consejo "…" --consejo-url <url>   el bloque «qué hacer con ellas»: 2-3 líneas y un enlace (utm_content=consejo)
+  --pd "…"                            una PD tras la firma (la felicitación de Navidad o de Año Nuevo)
+  --asunto-b "…"                      sustituye al asunto B del script (el A, el de las inversiones, no cambia)
 """
 import argparse, datetime, html as H, importlib.util, os, sys
 
@@ -119,7 +124,7 @@ def _tarjeta(f, campana, i):
             '</td></tr></table></td></tr>')
 
 
-def html(fm, validas, elegidas, excel, gif, alt, pie=False):
+def html(fm, validas, elegidas, excel, gif, alt, pie=False, consejo=None, consejo_url=None, pd=None):
     campana = f'inversiones-{fm["semana"]}'
     _a, _b, preview = asuntos(fm, validas, elegidas)
     p = [f'<div style="display:none;max-height:0;overflow:hidden;">{H.escape(preview)}{"&zwnj;&nbsp;" * 60}</div>',
@@ -137,6 +142,15 @@ def html(fm, validas, elegidas, excel, gif, alt, pie=False):
              f'{rc.boton("Descargar el Excel", rc.utm(excel, campana, "excel"))}'
              f'<p style="margin:10px 0 0;font-size:13px;color:{rc.SUAVE};">Las {len(validas)} de la semana, '
              f'para filtrar por lo que vendes.</p></td></tr>')
+    if consejo:
+        # El bloque «qué hacer con ellas» (§5S, 30/11): un consejo o recurso de ventas, con un enlace como mucho.
+        enlace = (f' <a href="{H.escape(rc.utm(consejo_url, campana, "consejo"))}" style="color:{rc.NARANJA};">'
+                  f'neety.com</a>') if consejo_url else ''
+        p.append(f'<tr><td style="padding:24px 32px 0;"><table role="presentation" width="100%" cellpadding="0" '
+                 f'cellspacing="0" style="border-left:3px solid {rc.NARANJA};"><tr><td style="padding:4px 0 4px 16px;'
+                 f'font-size:16px;line-height:1.6;"><p style="margin:0 0 4px;font-size:13px;font-weight:bold;'
+                 f'color:{rc.SUAVE};text-transform:uppercase;letter-spacing:.04em;">Qué hacer con ellas</p>'
+                 f'<p style="margin:0;">{H.escape(consejo)}{enlace}</p></td></tr></table></td></tr>')
     p.append(f'<tr><td style="padding:24px 32px 8px;font-size:16px;line-height:1.6;">'
              f'<p style="margin:0 0 16px;"><strong>{H.escape(LINEA_FIJA)}</strong></p>'
              f'<p style="margin:0 0 16px;">{H.escape(PUENTE)}</p>'
@@ -147,6 +161,8 @@ def html(fm, validas, elegidas, excel, gif, alt, pie=False):
              'width="56" height="56" style="display:block;width:56px;height:56px;border-radius:50%;border:0;"></td>'
              f'<td style="font-size:14px;line-height:1.4;vertical-align:middle;">Iker Galarza<br>'
              f'<span style="color:{rc.SUAVE};">Cofundador de Neety</span></td></tr></table></td></tr>')
+    if pd:
+        p.append(f'<tr><td style="padding:0 32px 24px;font-size:16px;line-height:1.6;"><p style="margin:0;">{H.escape(pd)}</p></td></tr>')
     if pie:
         p.append(f'<tr><td style="padding:16px 32px 24px;font-size:12px;color:{rc.SUAVE};text-align:center;">{rc.PIE}</td></tr>')
     p.append('</table></td></tr></table>')
@@ -160,6 +176,10 @@ def main():
     ap.add_argument('--gif', required=True, help='URL pública del GIF de Kaixito')
     ap.add_argument('--alt', required=True, help='Texto alternativo del GIF')
     ap.add_argument('--pie', action='store_true', help='Añade el pie de Brevo, para la preview')
+    ap.add_argument('--consejo', help='El bloque «qué hacer con ellas»: 2-3 líneas ligadas a las inversiones de la semana')
+    ap.add_argument('--consejo-url', help='Su enlace, uno como mucho (neety.com/academia o neety.com/para-ti)')
+    ap.add_argument('--pd', help='PD tras la firma: la felicitación de Navidad o de Año Nuevo')
+    ap.add_argument('--asunto-b', help='Asunto B en lugar del que propone el script')
     ap.add_argument('--min', type=int, default=N_MIN,
                     help='Mínimo de inversiones para que salga (5). Solo lo baja Iker, en su revisión')
     a = ap.parse_args()
@@ -173,8 +193,10 @@ def main():
         print(f'DESCARTADA: {d["empresa"]} · {d["motivo"]}', file=sys.stderr)
     elegidas = elegir(validas, n_min=a.min)
     a_, b_, preview = asuntos(fm, validas, elegidas)
+    if a.asunto_b:
+        b_ = a.asunto_b
     print(f'ASUNTO A: {a_}\nASUNTO B: {b_}\nPREVIEW: {preview}', file=sys.stderr)
-    sys.stdout.write(html(fm, validas, elegidas, a.excel, a.gif, a.alt, a.pie))
+    sys.stdout.write(html(fm, validas, elegidas, a.excel, a.gif, a.alt, a.pie, a.consejo, a.consejo_url, a.pd))
 
 
 if __name__ == '__main__':

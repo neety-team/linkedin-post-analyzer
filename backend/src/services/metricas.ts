@@ -4,8 +4,9 @@
  * La pestaña Métricas junta, por mes, lo que ya cuentan otras pantallas:
  *  - Impresiones: la misma cuenta que /api/accounts/impressions-monthly
  *    (services/impresionesGanadas.ts).
- *  - Clics al enlace: `posts.link_clicks_count` (analítica Premium) de los posts
- *    publicados en el mes, solo de los posts cuyo enlace LinkedIn mide.
+ *  - Visitas a neety.com desde LinkedIn: PostHog (visitasWeb.ts). Sustituyen desde
+ *    el 04/12/2026 a los clics al enlace de la analítica Premium, que se quedaban
+ *    muy cortos (noviembre: 1.138 visitas con el UTM de un post frente a 187 clics).
  *  - Leads, altas a newsletter/Radar/mapas y solicitudes de demo: la web
  *    (conversionesWeb.ts), con el mismo cruce que la pantalla Cuentas.
  *  - Newsletter: apertura real y clic único de cada correo, como la página
@@ -18,6 +19,7 @@
 import pool from '../db';
 import { impresionesGanadas } from './impresionesGanadas';
 import { leerDemos, leerLeads, type Demos, type ResumenDemos } from './conversionesWeb';
+import { leerVisitas, POSTHOG_DESDE, type Visitas, type ResumenVisitas } from './visitasWeb';
 import { leerLeadsCombinados } from './conversionesEventos';
 import { listarCorreos } from './newsletter';
 import { conversionesDeEnviados } from './metricasNewsletter';
@@ -44,8 +46,8 @@ export interface DefMetrica {
 export const METRICAS: DefMetrica[] = [
   { clave: 'impresiones', nombre: 'Impresiones en LinkedIn', unidad: 'numero', sentido: 'min', acumula: true,
     fuente: 'Las cuentas gestionadas: la cifra oficial de LinkedIn en las conectadas y la reconstruida en las manuales' },
-  { clave: 'clics_enlace', nombre: 'Clics al enlace en LinkedIn', unidad: 'numero', sentido: 'min', acumula: true,
-    fuente: 'Analítica Premium de los posts publicados en el mes, solo los que miden su enlace',
+  { clave: 'visitas_web', nombre: 'Visitas a neety.com desde LinkedIn', unidad: 'numero', sentido: 'min', acumula: true,
+    fuente: 'PostHog: visitas que llegan desde LinkedIn en el mes, sin los mensajes privados de los comerciales',
     sin_objetivo: 'Objetivo sin fijar hasta tener dos meses de dato' },
   { clave: 'leads', nombre: 'Leads de la web con permiso', unidad: 'numero', sentido: 'min', acumula: true,
     fuente: 'Personas nuevas que dejan el correo en neety.com con la casilla marcada' },
@@ -271,17 +273,20 @@ export interface PasoEmbudo {
   sobre: string | null;
 }
 
+// Los clics al enlace de LinkedIn ya no son un paso (04/12/2026): se quedaban muy
+// por debajo de las visitas que de verdad llegan con su UTM.
 export function montarEmbudo(v: {
   impresiones: number | null;
-  clics: number | null;
+  visitas: number | null;
+  /** Por qué no hay visitas, si no las hay. */
+  sin_visitas?: string | null;
   leads: number | null;
   solicitudes: number | null;
   con_hora: number | null;
 }): PasoEmbudo[] {
   const pasos: Omit<PasoEmbudo, 'pct' | 'sobre'>[] = [
     { clave: 'impresiones', nombre: 'Impresiones', valor: v.impresiones, sin_dato: v.impresiones == null ? 'sin dato de LinkedIn' : null },
-    { clave: 'clics', nombre: 'Clics al enlace', valor: v.clics, sin_dato: v.clics == null ? 'sin dato de la analítica Premium' : null },
-    { clave: 'visitas', nombre: 'Visitas a neety.com', valor: null, sin_dato: 'sin dato, falta conectar GA4 o PostHog' },
+    { clave: 'visitas', nombre: 'Visitas a neety.com', valor: v.visitas, sin_dato: v.visitas == null ? v.sin_visitas || 'sin dato de PostHog' : null },
     { clave: 'leads', nombre: 'Leads', valor: v.leads, sin_dato: v.leads == null ? 'sin dato: la web no ha contestado' : null },
     { clave: 'solicitudes', nombre: 'Solicitudes de demo', valor: v.solicitudes, sin_dato: v.solicitudes == null ? 'sin dato: la web no ha contestado' : null },
     { clave: 'con_hora', nombre: 'Demos con hora', valor: v.con_hora, sin_dato: v.con_hora == null ? 'sin dato: la web no ha contestado' : null },
@@ -402,16 +407,20 @@ export interface PostMes {
   gancho: string;
   url: string | null;
   impresiones: number | null;
-  /** null si el post no mide su enlace. */
-  clics: number | null;
+  /** Visitas a neety.com en el mes con el UTM de este post (PostHog); null si no hay dato de PostHog. */
+  visitas: number | null;
   solicitudes: number;
   con_hora: number;
 }
 
-/** Por demos (solicitudes y luego con hora), después impresiones. */
+/** Por demos (solicitudes y luego con hora), después visitas y después impresiones. */
 export function ordenarPorDemos(posts: PostMes[]): PostMes[] {
   return [...posts].sort(
-    (a, b) => b.solicitudes - a.solicitudes || b.con_hora - a.con_hora || (b.impresiones ?? -1) - (a.impresiones ?? -1)
+    (a, b) =>
+      b.solicitudes - a.solicitudes ||
+      b.con_hora - a.con_hora ||
+      (b.visitas ?? -1) - (a.visitas ?? -1) ||
+      (b.impresiones ?? -1) - (a.impresiones ?? -1)
   );
 }
 
@@ -452,29 +461,12 @@ export async function guardarObjetivo(o: { metrica: string; mes: string; valor: 
   return { metrica: r.metrica, mes: r.mes, valor: r.valor == null ? null : Number(r.valor), cambiado_por: r.cambiado_por, cambiado_at: new Date(r.cambiado_at).toISOString() };
 }
 
-// Los clics que cuentan: el post mide su enlace (un 0 sin link_url es «no lo mide»).
-// La misma regla que el resumen de Cuentas.
-const CLICS_MEDIDOS = `p.link_clicks_count IS NOT NULL AND NOT (p.link_clicks_count = 0 AND p.link_url IS NULL)`;
 const AMBITO = `c.is_managed = TRUE AND p.linkedin_post_id <> 'DEMO_LIVE_POST' AND p.deleted_from_linkedin_at IS NULL`;
-
-async function leerClics(desde: string, hasta: string): Promise<{ clics: number; posts: number; posts_con_clics: number }> {
-  const { rows } = await pool.query(
-    `SELECT COALESCE(SUM(p.link_clicks_count) FILTER (WHERE ${CLICS_MEDIDOS}), 0)::int AS clics,
-            COUNT(*)::int AS posts,
-            COUNT(*) FILTER (WHERE ${CLICS_MEDIDOS})::int AS posts_con_clics
-       FROM posts p JOIN creators c ON c.id = p.creator_id
-      WHERE ${AMBITO}
-        AND p.published_at >= $1::date AND p.published_at < $2::date + interval '1 day'`,
-    [desde, hasta]
-  );
-  return rows[0];
-}
 
 async function leerPosts(desde: string, hasta: string, ids: string[]): Promise<any[]> {
   const { rows } = await pool.query(
     `SELECT p.id, c.name AS cuenta, p.published_at, p.pillar, p.hook_text, LEFT(p.content_text, 160) AS texto,
             p.post_url, p.impressions_count,
-            CASE WHEN ${CLICS_MEDIDOS} THEN p.link_clicks_count END AS clics,
             (p.published_at >= $1::date) AS del_mes
        FROM posts p JOIN creators c ON c.id = p.creator_id
       WHERE ${AMBITO}
@@ -495,6 +487,25 @@ function errorDeFuente(x: { configurado: boolean; error?: string } | any): strin
   return null;
 }
 
+/** Por qué no hay visitas de PostHog, o null si las hay. */
+export function errorDeVisitas(x: Visitas | null, rango: Pick<RangoMes, 'estado' | 'hasta'>): string | null {
+  if (rango.estado === 'futuro') return 'el mes no ha empezado';
+  if (rango.hasta < POSTHOG_DESDE) return 'sin dato: PostHog mide neety.com desde el 07/11/2026';
+  if (!x) return 'sin respuesta de PostHog';
+  if (x.configurado === false) return 'sin dato, falta la clave de PostHog (POSTHOG_API_KEY)';
+  if ('error' in x) return `PostHog: ${x.error}`;
+  return null;
+}
+
+/** La línea de detalle de la tarjeta de visitas. */
+export function notaVisitas(v: ResumenVisitas, rango: Pick<RangoMes, 'desde'>): string {
+  // Con punto de millar también en las de 4 cifras (es-ES no lo pone en 1073).
+  const miles = (n: number) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+  const partes = [`${miles(v.personas)} personas`, `${miles(v.desde_posts)} con el enlace de un post`];
+  if (rango.desde < POSTHOG_DESDE) partes.push('PostHog mide desde el 07/11');
+  return partes.join(' · ');
+}
+
 export interface RespuestaMetricas {
   mes: string;
   rango: RangoMes;
@@ -507,7 +518,7 @@ export interface RespuestaMetricas {
     semanas: { lunes: string; domingo: string; en_curso: boolean; impresiones: number | null; leads: number | null; altas: number | null; solicitudes: number | null }[];
     error: string | null;
   };
-  posts: { lista: PostMes[]; sin_casar: number | null; leads_por_pilar: Record<string, number> | null; leads_linkedin: number | null; error: string | null };
+  posts: { lista: PostMes[]; sin_casar: number | null; visitas_sin_casar: number | null; leads_por_pilar: Record<string, number> | null; leads_linkedin: number | null; error: string | null };
   newsletter: ResumenNewsletter & { objetivo_apertura: number | null; objetivo_clic: number | null; error: string | null };
   altas: { newsletter: number; radar: number; mapas: number; total: number } | null;
   listas_brevo: { listas: VariacionLista[]; error: string | null };
@@ -522,12 +533,13 @@ export async function construirMetricas(mes: string, opts: { ahora?: Date; puedo
   const { desde, hasta_datos } = rango;
   const futuro = rango.estado === 'futuro';
 
-  const [objetivos, impresiones, clics, demos, leadsWeb] = await Promise.all([
+  const sinPostHog = futuro || rango.hasta < POSTHOG_DESDE;
+  const [objetivos, impresiones, visitas, demos, leadsWeb] = await Promise.all([
     leerObjetivos().catch((e) => { avisos.push(`Objetivos: ${mensajeError(e)}`); return [] as FilaObjetivo[]; }),
     futuro ? Promise.resolve(null) : impresionesGanadas({ desde, hasta: hasta_datos, unidad: 'month' })
       .then((ps) => ps.find((p) => p.periodo === mes)?.impressions ?? 0)
       .catch((e) => { avisos.push(`Impresiones: ${mensajeError(e)}`); return null; }),
-    futuro ? Promise.resolve(null) : leerClics(desde, hasta_datos).catch((e) => { avisos.push(`Clics: ${mensajeError(e)}`); return null; }),
+    sinPostHog ? Promise.resolve(null) : leerVisitas(desde, hasta_datos).catch((e): Visitas => ({ configurado: true, error: mensajeError(e) })),
     futuro ? Promise.resolve(null) : leerDemos(desde, hasta_datos).catch((e): Demos => ({ configurado: true, error: mensajeError(e) })),
     futuro ? Promise.resolve(null) : leerLeads(desde, hasta_datos)
       .then((w) => leerLeadsCombinados(desde, hasta_datos, w))
@@ -541,6 +553,9 @@ export async function construirMetricas(mes: string, opts: { ahora?: Date; puedo
   const errLeads = futuro ? 'el mes no ha empezado' : leadsWeb?.error_web ? `la web: ${leadsWeb.error_web}` : leadsWeb ? null : 'sin respuesta';
   if (!futuro && errLeads) avisos.push(`Leads: ${errLeads}`);
   const altas = leadsOk ? altasDe(leadsOk.current.por_recurso) : null;
+  const visitasOk = visitas && 'current' in visitas ? visitas : null;
+  const errVisitas = errorDeVisitas(visitas, rango);
+  if (!sinPostHog && errVisitas) avisos.push(`Visitas: ${errVisitas}`);
 
   // Newsletter
   const objApertura = objetivoDelMes(objetivos, 'nl_apertura', mes)?.valor ?? null;
@@ -561,8 +576,8 @@ export async function construirMetricas(mes: string, opts: { ahora?: Date; puedo
   const fut = futuro ? 'el mes no ha empezado' : null;
   const tarjetas: Tarjeta[] = [
     montarTarjeta(def('impresiones'), impresiones, fut || 'no se ha podido leer', objetivos, rango),
-    montarTarjeta(def('clics_enlace'), clics ? clics.clics : null, fut || 'no se ha podido leer', objetivos, rango,
-      clics ? `${clics.posts_con_clics} de ${clics.posts} posts miden su enlace` : null),
+    montarTarjeta(def('visitas_web'), visitasOk ? visitasOk.current.visitas : null, errVisitas, objetivos, rango,
+      visitasOk ? notaVisitas(visitasOk.current, rango) : null),
     montarTarjeta(def('leads'), leadsOk ? leadsOk.current.web : null, errLeads, objetivos, rango),
     montarTarjeta(def('altas'), altas ? altas.total : null, errLeads, objetivos, rango,
       altas ? `Newsletter ${altas.newsletter} · Radar ${altas.radar} · mapas ${altas.mapas}` : null),
@@ -577,7 +592,8 @@ export async function construirMetricas(mes: string, opts: { ahora?: Date; puedo
 
   const embudo = montarEmbudo({
     impresiones,
-    clics: clics ? clics.clics : null,
+    visitas: visitasOk ? visitasOk.current.visitas : null,
+    sin_visitas: errVisitas,
     leads: leadsOk ? leadsOk.current.web : null,
     solicitudes: demosOk ? demosOk.current.solicitudes : null,
     con_hora: demosOk ? demosOk.current.oportunidades : null,
@@ -587,7 +603,9 @@ export async function construirMetricas(mes: string, opts: { ahora?: Date; puedo
   let posts: RespuestaMetricas['posts'];
   try {
     const porPost = demosOk ? demosOk.por_post : {};
-    const filas = futuro ? [] : await leerPosts(desde, hasta_datos, Object.keys(porPost));
+    const visitasPost = visitasOk ? visitasOk.por_post : {};
+    const ids = [...new Set([...Object.keys(porPost), ...Object.keys(visitasPost)])];
+    const filas = futuro ? [] : await leerPosts(desde, hasta_datos, ids);
     const lista = ordenarPorDemos(
       filas.map((r) => ({
         id: r.id,
@@ -598,7 +616,7 @@ export async function construirMetricas(mes: string, opts: { ahora?: Date; puedo
         gancho: primeraLinea(r.hook_text) || primeraLinea(r.texto),
         url: r.post_url ?? null,
         impresiones: r.impressions_count == null ? null : Number(r.impressions_count),
-        clics: r.clics == null ? null : Number(r.clics),
+        visitas: visitasOk ? visitasPost[r.id]?.visitas ?? 0 : null,
         solicitudes: porPost[r.id]?.solicitudes ?? 0,
         con_hora: porPost[r.id]?.oportunidades ?? 0,
       }))
@@ -607,13 +625,14 @@ export async function construirMetricas(mes: string, opts: { ahora?: Date; puedo
     posts = {
       lista,
       sin_casar: demosOk ? demosOk.sin_casar : null,
+      visitas_sin_casar: visitasOk ? visitasOk.sin_casar : null,
       leads_por_pilar: linkedin ? linkedin.detalle : null,
       leads_linkedin: linkedin ? linkedin.total : null,
       error: errDemos,
     };
   } catch (e) {
     avisos.push(`Posts: ${mensajeError(e)}`);
-    posts = { lista: [], sin_casar: null, leads_por_pilar: null, leads_linkedin: null, error: mensajeError(e) };
+    posts = { lista: [], sin_casar: null, visitas_sin_casar: null, leads_por_pilar: null, leads_linkedin: null, error: mensajeError(e) };
   }
 
   // Tendencia de 8 semanas, terminando en la del final del mes (o en la de hoy).

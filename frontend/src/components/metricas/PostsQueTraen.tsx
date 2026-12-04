@@ -6,7 +6,9 @@ import type { PostMes } from './tipos';
 /**
  * Qué post trae qué (2026-12-01): los posts del mes ordenados por las demos que
  * la web ha casado con cada uno (misma cuenta, mismo día y mismo pilar del UTM;
- * services/conversionesWeb.ts), con sus impresiones y sus clics al lado. Los
+ * services/conversionesWeb.ts), con sus impresiones y, desde el 04/12, las visitas
+ * a neety.com que trae su enlace según PostHog (services/visitasWeb.ts), que
+ * sustituyen a los clics de LinkedIn porque estos se quedaban muy cortos. Los
  * leads no se pueden casar con un post: la web guarda el pilar del enlace, así
  * que van aparte, por pilar.
  */
@@ -28,7 +30,7 @@ function Demos({ p }: { p: PostMes }) {
   );
 }
 
-export function PostsQueTraen({ posts, sinCasar, error }: { posts: PostMes[]; sinCasar: number | null; error: string | null }) {
+export function PostsQueTraen({ posts, sinCasar, visitasSinCasar, error }: { posts: PostMes[]; sinCasar: number | null; visitasSinCasar: number | null; error: string | null }) {
   const [todos, setTodos] = useState(false);
   const lista = todos ? posts : posts.slice(0, VISIBLES);
   const conDemos = posts.filter((p) => p.solicitudes > 0).length;
@@ -45,6 +47,12 @@ export function PostsQueTraen({ posts, sinCasar, error }: { posts: PostMes[]; si
             {sinCasar === 1 ? '1 solicitud' : `${sinCasar} solicitudes`} sin casar con un post (llegan sin el UTM de una publicación, o desde el perfil, o hay varios posts posibles ese día)
           </>
         )}
+        {visitasSinCasar != null && visitasSinCasar > 0 && (
+          <>
+            {' · '}
+            {cantidad(visitasSinCasar)} {visitasSinCasar === 1 ? 'visita' : 'visitas'} con UTM de post sin casar con uno
+          </>
+        )}
         {error && <> · demos: {error}</>}
       </p>
 
@@ -56,7 +64,7 @@ export function PostsQueTraen({ posts, sinCasar, error }: { posts: PostMes[]; si
               <th scope="col" className="font-semibold px-4 py-2.5">Post</th>
               <th scope="col" className="font-semibold px-3 py-2.5 text-right">Demos</th>
               <th scope="col" className="font-semibold px-3 py-2.5 text-right">Impresiones</th>
-              <th scope="col" className="font-semibold px-4 py-2.5 text-right">Clics</th>
+              <th scope="col" className="font-semibold px-4 py-2.5 text-right" title="Visitas a neety.com con el enlace de este post en el mes, según PostHog">Visitas</th>
             </tr>
           </thead>
           <tbody>
@@ -78,8 +86,8 @@ export function PostsQueTraen({ posts, sinCasar, error }: { posts: PostMes[]; si
                 </td>
                 <td className="px-3 py-2.5 text-right tabular-nums whitespace-nowrap"><Demos p={p} /></td>
                 <td className="px-3 py-2.5 text-right tabular-nums text-text-secondary">{cantidad(p.impresiones)}</td>
-                <td className="px-4 py-2.5 text-right tabular-nums text-m-clics" title={p.clics == null ? 'Este post no mide su enlace' : undefined}>
-                  {cantidad(p.clics)}
+                <td className="px-4 py-2.5 text-right tabular-nums text-m-clics" title={p.visitas == null ? 'Sin dato de PostHog' : undefined}>
+                  {cantidad(p.visitas)}
                 </td>
               </tr>
             ))}
@@ -105,7 +113,7 @@ export function PostsQueTraen({ posts, sinCasar, error }: { posts: PostMes[]; si
             <dl className="mt-2 grid grid-cols-3 gap-2 text-[12px]">
               <div><dt className="text-text-muted">Demos</dt><dd className="tabular-nums"><Demos p={p} /></dd></div>
               <div><dt className="text-text-muted">Impresiones</dt><dd className="tabular-nums text-text-secondary">{cantidad(p.impresiones)}</dd></div>
-              <div><dt className="text-text-muted">Clics</dt><dd className="tabular-nums text-m-clics">{cantidad(p.clics)}</dd></div>
+              <div><dt className="text-text-muted">Visitas</dt><dd className="tabular-nums text-m-clics">{cantidad(p.visitas)}</dd></div>
             </dl>
           </li>
         ))}

@@ -363,7 +363,7 @@ export const LINKEDIN: Cadena = {
           titulo: 'Panel de Métricas',
           actor: 'web',
           cuando: 'Todo el mes',
-          hace: 'El mes contra sus objetivos: impresiones, clics, leads, altas y demos, con el embudo.',
+          hace: 'El mes contra sus objetivos: impresiones, visitas a neety.com desde LinkedIn (PostHog), leads, altas y demos, con el embudo.',
         },
       ],
       enlaces: [METRICAS],

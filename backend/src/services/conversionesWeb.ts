@@ -150,6 +150,61 @@ export function parsearCampana(campana: string, hasta: string): { pilar: string;
 
 const sinTildes = (x: string) => x.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
 
+/** Solo letras, n\u00fameros, guiones, puntos y guiones bajos: lo que puede llevar un UTM nuestro. */
+export const esValorUtm = (x: string | null | undefined): x is string => !!x && /^[a-z0-9._-]{1,120}$/i.test(x);
+
+/** El patr\u00f3n (expresi\u00f3n regular de Postgres) de un par\u00e1metro UTM con ese valor exacto en un texto. */
+export const patronUtm = (param: 'utm_campaign' | 'utm_content', valor: string) =>
+  `${param}=${valor.replace(/[.]/g, '\\.')}([^a-z0-9._-]|$)`;
+
+const DIGITOS = (e: string) => `NULLIF(regexp_replace(COALESCE(${e}, ''), '[^0-9]', '', 'g'), '')`;
+
+/**
+ * El post de una publicaci\u00f3n con UTM `campana` (+ `cuenta`, el utm_content), o null.
+ *
+ * 1. Por el enlace (2026-12-04): el post de la p\u00e1gina Semana cuyo texto lleva ese
+ *    utm_campaign (y ese utm_content si lo hay), ya publicado en LinkedIn. Casa
+ *    tambi\u00e9n las campa\u00f1as sin fecha (`mapa-andalucia`, `radar-espana-2026-11`).
+ * 2. Si no, por la fecha del UTM: misma cuenta, mismo d\u00eda de Madrid y, si hay
+ *    varios, mismo pilar.
+ * En los dos casos solo se casa cuando queda UNO: un post equivocado es peor que ninguno.
+ */
+export async function buscarPost(campana: string | null, cuenta: string | null, hasta: string): Promise<string | null> {
+  if (!campana || campana === 'sin-publicacion' || !esValorUtm(campana)) return null;
+  const cta = cuenta && cuenta !== 'sin-cuenta' && esValorUtm(cuenta) ? cuenta : null;
+  const { rows: porEnlace } = await pool.query<{ id: string }>(
+    `SELECT DISTINCT p.id
+       FROM semana_posts sp
+       JOIN posts p ON ${DIGITOS('p.linkedin_post_id')} IN (${DIGITOS('sp.linkedin_post_id')}, ${DIGITOS('sp.linkedin_social_id')})
+       JOIN creators c ON c.id = p.creator_id
+      WHERE c.is_managed = TRUE
+        AND p.deleted_from_linkedin_at IS NULL
+        AND sp.texto ~* $1
+        AND ($2::text IS NULL OR sp.texto ~* $2)`,
+    [patronUtm('utm_campaign', campana), cta ? patronUtm('utm_content', cta) : null]
+  );
+  if (porEnlace.length === 1) return porEnlace[0].id;
+  if (porEnlace.length > 1) return null;
+
+  const c = parsearCampana(campana, hasta);
+  if (!c) return null;
+  const { rows } = await pool.query<{ id: string; pillar: string | null; name: string | null }>(
+    `SELECT p.id, p.pillar, c.name
+       FROM posts p JOIN creators c ON c.id = p.creator_id
+      WHERE c.is_managed = TRUE
+        AND p.deleted_from_linkedin_at IS NULL
+        AND p.linkedin_post_id <> 'DEMO_LIVE_POST'
+        AND (p.published_at AT TIME ZONE 'Europe/Madrid')::date = $1::date`,
+    [c.fecha]
+  );
+  let candidatos = rows;
+  if (cta) candidatos = candidatos.filter((r) => sinTildes(r.name || '').split(/\s+/)[0] === sinTildes(cta));
+  if (candidatos.length > 1 && PILAR_UTM[c.pilar]) {
+    candidatos = candidatos.filter((r) => r.pillar && PILAR_UTM[c.pilar].includes(r.pillar));
+  }
+  return candidatos.length === 1 ? candidatos[0].id : null;
+}
+
 async function casarConPosts(
   resumen: ResumenDemos,
   hasta: string
@@ -165,30 +220,11 @@ async function casarConPosts(
     : Object.entries(resumen.por_campana ?? {}).map(([campana, n]) => ({ campana, cuenta: null, n }));
 
   for (const { campana, cuenta, n } of entradas) {
-    const c = campana && campana !== 'sin-publicacion' ? parsearCampana(campana, hasta) : null;
-    if (!c) {
+    const id = await buscarPost(campana, cuenta, hasta);
+    if (!id) {
       sinCasar += n.solicitudes;
       continue;
     }
-    const { rows } = await pool.query<{ id: string; pillar: string | null; name: string | null }>(
-      `SELECT p.id, p.pillar, c.name
-         FROM posts p JOIN creators c ON c.id = p.creator_id
-        WHERE c.is_managed = TRUE
-          AND p.deleted_from_linkedin_at IS NULL
-          AND p.linkedin_post_id <> 'DEMO_LIVE_POST'
-          AND (p.published_at AT TIME ZONE 'Europe/Madrid')::date = $1::date`,
-      [c.fecha]
-    );
-    let candidatos = rows;
-    if (cuenta) candidatos = candidatos.filter((r) => sinTildes(r.name || '').split(/\s+/)[0] === sinTildes(cuenta));
-    if (candidatos.length > 1 && PILAR_UTM[c.pilar]) {
-      candidatos = candidatos.filter((r) => r.pillar && PILAR_UTM[c.pilar].includes(r.pillar));
-    }
-    if (candidatos.length !== 1) {
-      sinCasar += n.solicitudes;
-      continue;
-    }
-    const id = candidatos[0].id;
     const prev = porPost[id];
     porPost[id] = {
       campana,

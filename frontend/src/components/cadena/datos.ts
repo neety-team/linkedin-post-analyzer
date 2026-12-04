@@ -347,7 +347,7 @@ export const LINKEDIN: Cadena = {
           cuando: 'Jueves 8:45',
           tarea: 'contenido-medicion-auto',
           hace:
-            'Mide los posts con 3 días o más contra su vara y su objetivo. Solo de los que se salen, una frase de aprendizaje con su tamaño de muestra.',
+            'Mide los posts con 3 días o más contra su vara y su objetivo, con las visitas a neety.com de cada post por su UTM en PostHog (no los clics de LinkedIn). Solo de los que se salen, una frase de aprendizaje con su tamaño de muestra.',
           deja: 'El resultado en el calendario y en las notas de cada post',
           avisa: 'Iker, solo si algo se sale mucho',
         },

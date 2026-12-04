@@ -179,7 +179,7 @@ export const LINKEDIN: Cadena = {
           cuando: 'Lunes 10:00',
           tarea: 'contenido-revision-lunes-auto',
           hace:
-            'Mide la semana pasada y lee el panel de Métricas: la métrica que más se retrasa contra el objetivo del mes inclina el reparto. Da un veredicto por pilar (sigue, baja o se pausa) y elige el experimento. Si la semana siguiente no tiene matriz, la propone: 2 o 3 posts por fundador, más uno de Ismael y otro de José Tomás.',
+            'Mide la semana pasada y lee el panel de Métricas: la métrica que más se retrasa contra el objetivo del mes inclina el reparto. Da un veredicto por pilar (sigue, baja o se pausa) y elige el experimento. Si la semana siguiente no tiene matriz, la propone: 2 o 3 posts por fundador, más uno de José Tomás.',
           deja: 'La semana siguiente en la página Semana, en «propuesta», el calendario, inspiracion/AAAA-MM-DD.md y la pregunta semanal en avisos/',
           avisa: 'Iker, con notificación',
         },

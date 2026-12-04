@@ -28,13 +28,12 @@ import { trackedCreate } from './claudeClient';
 import { stripLoneSurrogates } from '../utils/sanitizeText';
 
 /** Las cuentas que publican en la semana (fundadores y ventas). */
-export type CuentaSemana = 'iker' | 'unai' | 'asier' | 'ismael' | 'jose';
+export type CuentaSemana = 'iker' | 'unai' | 'asier' | 'jose';
 
 export const NOMBRE_AUTOR: Record<string, string> = {
   iker: 'Iker',
   unai: 'Unai',
   asier: 'Asier',
-  ismael: 'Ismael',
   jose: 'José Tomás',
 };
 
@@ -56,18 +55,10 @@ export interface Persona {
  * El equipo del espacio «🐝 LinkedIn Content» sin los fundadores (25/11/2026).
  * Ids sacados del propio espacio; papeles de Objetivos del CRM. Angie, Daniel y
  * Marcos están en el espacio pero sin papel confirmado: no se les pide nada
- * hasta confirmarlo. Para cambiar a quién se pregunta, aquí.
+ * hasta confirmarlo. Para cambiar a quién se pregunta, aquí. Ismael sale de la
+ * lista el 04/12/2026: dejó Neety el 02/12.
  */
 export const EQUIPO: Persona[] = [
-  {
-    clave: 'ismael',
-    nombre: 'Ismael',
-    chatId: '100575691085984165417',
-    cuenta: 'ismael',
-    papel: 'comercial (SDR) que busca y llama cada día a empresas industriales de Cataluña',
-    zonas: ['cataluña', 'catalunya', 'barcelona', 'tarragona', 'lleida', 'girona'],
-    pedir: true,
-  },
   {
     clave: 'jose',
     nombre: 'José Tomás',

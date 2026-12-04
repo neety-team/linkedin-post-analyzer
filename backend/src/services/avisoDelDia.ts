@@ -55,8 +55,8 @@ export interface Persona {
  * El equipo del espacio «🐝 LinkedIn Content» sin los fundadores (25/11/2026).
  * Ids sacados del propio espacio; papeles de Objetivos del CRM. Angie, Daniel y
  * Marcos están en el espacio pero sin papel confirmado: no se les pide nada
- * hasta confirmarlo. Para cambiar a quién se pregunta, aquí. Ismael sale de la
- * lista el 04/12/2026: dejó Neety el 02/12.
+ * hasta confirmarlo. Para cambiar a quién se pregunta, aquí. Ismael y Mario
+ * salen de la lista el 04/12/2026: ya no están en Neety.
  */
 export const EQUIPO: Persona[] = [
   {
@@ -82,14 +82,6 @@ export const EQUIPO: Persona[] = [
     chatId: '105415232806325963169',
     papel: 'customer success: acompaña a los clientes de Neety en su día a día con la herramienta',
     zonas: ['cliente', 'clientes'],
-    pedir: true,
-  },
-  {
-    clave: 'mario',
-    nombre: 'Mario',
-    chatId: '104887327121993871469',
-    papel: 'marketing de Neety',
-    zonas: [],
     pedir: true,
   },
   { clave: 'angie', nombre: 'Angie', chatId: '104625201265817922440', papel: '', zonas: [], pedir: false },

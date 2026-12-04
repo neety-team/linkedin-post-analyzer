@@ -11,7 +11,7 @@ import LinkedInPostPreview from './LinkedInPostPreview';
    (Unai, Iker, Asier y, de ventas, José Tomás desde el 24/11), y la cuenta de
    la empresa. Con
    las ocho cuentas gestionadas la fila de chips se rompia y los nombres salian
-   cortados; las demas manuales (Mario, Helena, Angela) no publican desde aqui. */
+   cortados; las demas manuales (Helena, Angela) no publican desde aqui. */
 
 interface Cuenta {
   id: string;

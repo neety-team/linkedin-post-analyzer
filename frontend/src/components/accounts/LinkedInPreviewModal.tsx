@@ -8,10 +8,10 @@ import LinkedInPostPreview from './LinkedInPostPreview';
    corta LinkedIn el gancho con el nombre y la foto de la cuenta que publica.
 
    "Ver como" enseña SOLO a quien publica desde la pagina Semana, en su orden
-   (Unai, Iker, Asier y, de ventas, Ismael desde el 23/11 y José Tomás desde el
-   24/11), y la cuenta de la empresa. Con
+   (Unai, Iker, Asier y, de ventas, José Tomás desde el 24/11), y la cuenta de
+   la empresa. Con
    las ocho cuentas gestionadas la fila de chips se rompia y los nombres salian
-   cortados; las demas manuales (Mario, Helena, Angela) no publican desde aqui. */
+   cortados; las demas manuales (Helena, Angela) no publican desde aqui. */
 
 interface Cuenta {
   id: string;
@@ -25,8 +25,8 @@ interface Cuenta {
 
 // Orden fijo por nombre de pila de quien publica desde Semana. Se casa primero
 // contra las cuentas CONECTADAS (con sesion de Unipile); si la de esa persona
-// sigue dada de alta como manual (Ismael lo estaba), se usa esa.
-const ORDEN_PERSONAS = ['unai', 'iker', 'asier', 'ismael', 'jose'];
+// sigue dada de alta como manual, se usa esa.
+const ORDEN_PERSONAS = ['unai', 'iker', 'asier', 'jose'];
 const CUENTA_EMPRESA = 'neety';
 const CLAVE_BORRADOR = 'linkedin_preview_borrador';
 const CLAVE_PERSONA = 'linkedin_preview_persona';

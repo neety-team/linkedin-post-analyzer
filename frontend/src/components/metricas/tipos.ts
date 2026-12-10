@@ -54,7 +54,8 @@ export interface PostMes {
   gancho: string;
   url: string | null;
   impresiones: number | null;
-  clics: number | null;
+  /** Visitas a neety.com en el mes con el UTM de este post (PostHog); null sin dato de PostHog. */
+  visitas: number | null;
   solicitudes: number;
   con_hora: number;
 }
@@ -102,7 +103,7 @@ export interface RespuestaMetricas {
   tarjetas: Tarjeta[];
   embudo: PasoEmbudo[];
   tendencia: { semanas: SemanaTendencia[]; error: string | null };
-  posts: { lista: PostMes[]; sin_casar: number | null; leads_por_pilar: Record<string, number> | null; leads_linkedin: number | null; error: string | null };
+  posts: { lista: PostMes[]; sin_casar: number | null; visitas_sin_casar: number | null; leads_por_pilar: Record<string, number> | null; leads_linkedin: number | null; error: string | null };
   newsletter: {
     correos: CorreoMes[];
     entregados: number;

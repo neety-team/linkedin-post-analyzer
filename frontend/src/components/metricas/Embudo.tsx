@@ -13,7 +13,7 @@ import type { PasoEmbudo } from './tipos';
 
 const ALTO = 76;
 // El paso de referencia del %, en corto para que quepa en una línea en el móvil.
-const CORTO: Record<string, string> = { 'Clics al enlace': 'clics', 'Solicitudes de demo': 'solicitudes', 'Demos con hora': 'demos con hora' };
+const CORTO: Record<string, string> = { 'Visitas a neety.com': 'visitas', 'Solicitudes de demo': 'solicitudes', 'Demos con hora': 'demos con hora' };
 const corto = (nombre: string) => CORTO[nombre] || nombre.toLowerCase(); // alto de cada paso, en px (las filas de texto usan el mismo)
 const HUECO = 4;
 

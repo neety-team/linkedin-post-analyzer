@@ -22,7 +22,7 @@ import { mesDeHoy, mesDeParam, mesVecino, tituloMes } from '../utils/calendarioM
 import { diaCorto } from '../utils/metricas';
 
 const GRUPOS: { titulo: string; claves: string[] }[] = [
-  { titulo: 'LinkedIn', claves: ['impresiones', 'clics_enlace'] },
+  { titulo: 'LinkedIn', claves: ['impresiones', 'visitas_web'] },
   { titulo: 'Web', claves: ['leads', 'altas', 'altas_newsletter', 'demos_solicitudes', 'demos_con_hora'] },
   { titulo: 'Newsletter', claves: ['nl_apertura', 'nl_clic', 'nl_bajas'] },
 ];
@@ -164,9 +164,9 @@ export default function Metricas() {
             </Seccion>
           </div>
 
-          <Seccion id="m-posts" titulo="Qué post trae qué" subtitulo="Los posts del mes por las demos que la web casa con cada uno, con sus impresiones y clics al enlace.">
+          <Seccion id="m-posts" titulo="Qué post trae qué" subtitulo="Los posts del mes por las demos que la web casa con cada uno, con sus impresiones y las visitas a neety.com que trae su enlace (PostHog).">
             <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] gap-4 items-start">
-              <PostsQueTraen posts={d.posts.lista} sinCasar={d.posts.sin_casar} error={d.posts.error} />
+              <PostsQueTraen posts={d.posts.lista} sinCasar={d.posts.sin_casar} visitasSinCasar={d.posts.visitas_sin_casar} error={d.posts.error} />
               <LeadsPorPilar porPilar={d.posts.leads_por_pilar} total={d.posts.leads_linkedin} />
             </div>
           </Seccion>

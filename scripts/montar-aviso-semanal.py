@@ -150,7 +150,8 @@ def html(fm, validas, elegidas, excel, gif, alt, pie=False, consejo=None, consej
             p.append(f'<tr><td style="padding:24px 32px 0;"><table role="presentation" width="100%" cellpadding="0" '
                      f'cellspacing="0" style="border-left:3px solid {rc.NARANJA};"><tr><td style="padding:4px 0 4px 16px;'
                      'font-size:15px;line-height:1.6;"><p style="margin:0;">Desde esta semana te mandamos solo las que '
-                     'encajan con lo que vendéis: hemos leído la web de tu empresa para elegirlas. Si prefieres verlas '
+                     'encajan con lo que vendéis: hemos leído la web de tu empresa para elegirlas, y en cada una te '
+                     'decimos por qué encaja y qué le podéis ofrecer. Si prefieres verlas '
                      f'todas o afinar el filtro, <a href="{mis}&amp;t={{{{ contact.RADAR_TOKEN }}}}" '
                      f'style="color:{rc.NARANJA};">lo cambias aquí</a> en un minuto.</p></td></tr></table></td></tr>')
         p.append('{{ contact.RADAR_SEMANA | safe }}')
@@ -159,12 +160,26 @@ def html(fm, validas, elegidas, excel, gif, alt, pie=False, consejo=None, consej
                  f'<a href="{mis}&amp;t={{{{ contact.RADAR_TOKEN }}}}" style="color:{rc.NARANJA};">Cambiar mis señales</a>'
                  '</td></tr>')
         p.append('{% else %}')
+        if estreno:
+            # Quien aún no tiene las suyas (sin filtro, o el motor no le encontró ninguna) recibe la invitación
+            # arriba y bien visible la semana del estreno. El grupo de control no lleva token: no se le invita.
+            p.append('{% if contact.RADAR_TOKEN %}'
+                     f'<tr><td style="padding:24px 32px 0;"><table role="presentation" width="100%" cellpadding="0" '
+                     f'cellspacing="0" style="background:#FFF1E8;border-radius:12px;"><tr><td style="padding:16px 20px;'
+                     'font-size:15px;line-height:1.6;"><p style="margin:0 0 6px;font-weight:bold;color:'
+                     f'{rc.PLUM};">Novedad: ahora te las podemos elegir</p><p style="margin:0 0 12px;">Dinos para qué '
+                     'empresa vendes y cada martes te mandamos solo las inversiones que os encajan, con por qué encaja '
+                     'cada una y qué le podéis ofrecer. Se hace en un minuto.</p>'
+                     f'{rc.boton("Personalizar mis señales", "MIS_URL")}'
+                     '</td></tr></table></td></tr>{% endif %}'
+                     .replace('MIS_URL', f'{mis}&amp;t={{{{ contact.RADAR_TOKEN }}}}'))
         p += general
-        p.append('{% if contact.RADAR_TOKEN %}'
-                 f'<tr><td style="padding:8px 32px 0;font-size:13px;line-height:1.5;color:{rc.SUAVE};">'
-                 '¿Prefieres solo las que encajan con lo que vendéis? '
-                 f'<a href="{mis}&amp;t={{{{ contact.RADAR_TOKEN }}}}" style="color:{rc.NARANJA};">Elige tus señales</a>'
-                 '</td></tr>{% endif %}')
+        if not estreno:
+            p.append('{% if contact.RADAR_TOKEN %}'
+                     f'<tr><td style="padding:8px 32px 0;font-size:13px;line-height:1.5;color:{rc.SUAVE};">'
+                     '¿Prefieres solo las que encajan con lo que vendéis? '
+                     f'<a href="{mis}&amp;t={{{{ contact.RADAR_TOKEN }}}}" style="color:{rc.NARANJA};">Elige tus señales</a>'
+                     '</td></tr>{% endif %}')
         p.append('{% endif %}')
     else:
         p += general

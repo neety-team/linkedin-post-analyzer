@@ -146,7 +146,7 @@ const cuentas = { iker: 'A-iker', unai: 'A-unai', asier: 'A-asier' };
   ok(enlaceDePost({ linkedin_post_id: '75' }) === 'https://www.linkedin.com/feed/update/urn:li:activity:75/', 'sin verificar, el enlace sale del id del post');
   ok(enlaceDePost({ linkedin_url: 'U', linkedin_post_id: '75' }) === 'U', 'manda el enlace verificado');
   const eq: Persona[] = [
-    { clave: 'ana', nombre: 'Ana', chatId: '1', papel: 'SDR', zonas: ['cataluña'], pedir: true, cuenta: 'ismael' },
+    { clave: 'ana', nombre: 'Ana', chatId: '1', papel: 'SDR', zonas: ['cataluña'], pedir: true, cuenta: 'jose' },
     { clave: 'bea', nombre: 'Bea', chatId: '2', papel: 'CS', zonas: [], pedir: true },
     { clave: 'cris', nombre: 'Cris', chatId: null, papel: 'Marketing', zonas: [], pedir: true },
     { clave: 'dani', nombre: 'Dani', chatId: '4', papel: '', zonas: [], pedir: false },
@@ -160,7 +160,7 @@ const cuentas = { iker: 'A-iker', unai: 'A-unai', asier: 'A-asier' };
     { bea: 2000, cris: 1000 }
   );
   ok(el[0]?.clave === 'ana' && el[1]?.clave === 'cris', 'le toca a quien es de la zona y luego a quien hace más que no se le pide');
-  const el2 = elegirPersonas([{ cuenta: 'ismael', texto: 'Cataluña' }], eq, {});
+  const el2 = elegirPersonas([{ cuenta: 'jose', texto: 'Cataluña' }], eq, {});
   ok(el2[0]?.clave !== 'ana', 'nunca se le pide comentar su propio post');
   const el3 = elegirPersonas(
     [1, 2, 3, 4].map(() => ({ cuenta: 'iker', texto: 'x' })),

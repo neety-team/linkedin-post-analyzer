@@ -50,7 +50,7 @@ import { instanteMadrid, cuandoMadrid, horaMadrid, HORA_POR_DEFECTO } from '../u
 import { OBJETIVO, type Objetivo } from '../utils/objetivo';
 import CanalSelector from '../components/CanalSelector';
 
-type Cuenta = 'iker' | 'unai' | 'asier' | 'ismael' | 'jose';
+type Cuenta = 'iker' | 'unai' | 'asier' | 'jose';
 
 interface Feedback {
   id: string;
@@ -266,7 +266,7 @@ const NOMBRE_ACCION: Record<string, string> = {
   like_comentario: 'Like al comentario',
   repost: 'Repost',
 };
-const NOMBRE_CUENTA: Record<string, string> = { iker: 'Iker', unai: 'Unai', asier: 'Asier', ismael: 'Ismael', jose: 'José Tomás' };
+const NOMBRE_CUENTA: Record<string, string> = { iker: 'Iker', unai: 'Unai', asier: 'Asier', jose: 'José Tomás' };
 
 interface AccionAbeja {
   id: string;
@@ -371,11 +371,12 @@ interface SemanaResumen {
 }
 
 // El orden de las columnas, el mismo que CUENTAS en el backend (services/semana.ts).
+// Una cuenta que sale de la lista (Ismael, 04/12/2026) deja de verse entera: ni
+// columna, ni sus posts, ni en «Soy» o «Personas» (ver `posts` en la página).
 const CUENTAS: { id: Cuenta; nombre: string; rol: string }[] = [
   { id: 'iker', nombre: 'Iker', rol: 'Ventas' },
   { id: 'unai', nombre: 'Unai', rol: 'CEO' },
   { id: 'asier', nombre: 'Asier', rol: 'Tecnología' },
-  { id: 'ismael', nombre: 'Ismael', rol: 'SDR' },
   // 24/11: José Tomás (SDR, Comunitat Valenciana). La clave es `jose`, sin tilde.
   { id: 'jose', nombre: 'José Tomás', rol: 'SDR' },
 ];
@@ -388,7 +389,6 @@ const NOMBRE_COMPLETO: Record<Cuenta, string> = {
   iker: 'Iker Galarza Rodríguez',
   unai: 'Unai Arambarri Yeregui',
   asier: 'Asier Olaizola Paniagua',
-  ismael: 'Ismael El Bekkar',
   jose: 'José Tomás López Cifuentes',
 };
 
@@ -2307,7 +2307,8 @@ export default function Semana() {
     guardar(CLAVE_TEMA_LI, t);
   };
 
-  const posts = useMemo(() => datos?.posts || [], [datos]);
+  // Solo los posts de las cuentas de la lista: los de quien ya no está no salen.
+  const posts = useMemo(() => (datos?.posts || []).filter((p) => CUENTAS.some((c) => c.id === p.cuenta)), [datos]);
   const dias = useMemo(() => Array.from(new Set(posts.map((p) => p.fecha))).sort(), [posts]);
   const cuenta = (o: Objetivo) => posts.filter((p) => p.objetivo === o).length;
   const pendiente = posts.reduce((n, p) => n + p.feedback.filter((f) => !f.resuelto).length, 0);

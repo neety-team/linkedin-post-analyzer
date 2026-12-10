@@ -1,7 +1,6 @@
 /**
  * LA SEMANA: el calendario de posts de las cuentas (los tres fundadores y,
- * de ventas, Ismael desde el 23/11 y José Tomás desde el 24/11) y el feedback
- * de cada post (2026-11-17).
+ * de ventas, José Tomás desde el 24/11) y el feedback de cada post (2026-11-17).
  *
  * Por que existe: los posts de una semana se escriben la anterior y cada
  * fundador lee los suyos y dice que cambiaria. Hasta ahora eso vivia en un
@@ -16,12 +15,17 @@ import pool from '../db';
 import { normalizarMenciones, motivoMenciones, type Mencion } from './menciones';
 
 /**
- * Las cuentas de la semana, en el orden de las columnas. Ismael (ventas) entra
- * el 2026-11-23 y José Tomás (SDR, Comunitat Valenciana) el 2026-11-24, con la
- * clave `jose`: publican y se programan como los demas, pero NO estan en el
- * efecto abeja, que es entre los tres fundadores (services/abeja.ts).
+ * Las cuentas de la semana, en el orden de las columnas. José Tomás (SDR,
+ * Comunitat Valenciana) entra el 2026-11-24 con la clave `jose`: publica y se
+ * programa como los demas, pero NO esta en el efecto abeja, que es entre los
+ * tres fundadores (services/abeja.ts).
+ *
+ * FUERA DE LA LISTA (2026-12-04): `ismael` (ventas, del 23/11 al 02/12/2026,
+ * cuando deja Neety). Sus posts siguen en la base y el MCP los lee como
+ * historial, pero la pagina no los enseña, no cuentan en el listado de semanas
+ * y no se puede crear ni programar nada en su cuenta.
  */
-export const CUENTAS = ['iker', 'unai', 'asier', 'ismael', 'jose'] as const;
+export const CUENTAS = ['iker', 'unai', 'asier', 'jose'] as const;
 export type CuentaSemana = (typeof CUENTAS)[number];
 // Los objetivos viven en services/objetivo.ts: Cuentas los usa tambien y no pueden divergir.
 export { OBJETIVOS } from './objetivo';
@@ -505,16 +509,18 @@ export async function listarSemanas() {
             COALESCE(p.n, 0)::int AS posts,
             COALESCE(f.n, 0)::int AS feedback_pendiente
        FROM semanas s
-       LEFT JOIN (SELECT semana, COUNT(*) AS n FROM semana_posts GROUP BY semana) p
+       LEFT JOIN (SELECT semana, COUNT(*) AS n FROM semana_posts WHERE cuenta = ANY($1::text[]) GROUP BY semana) p
               ON p.semana = s.semana
        LEFT JOIN (
               SELECT sp.semana, COUNT(*) AS n
                 FROM semana_feedback sf
                 JOIN semana_posts sp ON sp.id = sf.post_id
-               WHERE sf.resuelto = FALSE
+               WHERE sf.resuelto = FALSE AND sp.cuenta = ANY($1::text[])
                GROUP BY sp.semana
             ) f ON f.semana = s.semana
-      ORDER BY s.semana DESC`
+      ORDER BY s.semana DESC`,
+    // Solo las cuentas de la lista: los posts de una cuenta que ya no esta no se cuentan.
+    [[...CUENTAS]]
   );
   return rows;
 }

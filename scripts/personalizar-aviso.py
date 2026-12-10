@@ -29,7 +29,7 @@ Uso:
   --ensayo: hace 1 a 5 y enseña qué le llegaría a cada uno, sin escribir en Brevo.
 Imprime por stderr el resumen (cuántos personalizados, cuántos generales y por qué).
 """
-import argparse, hashlib, html as H, importlib.util, json, os, re, sys, urllib.request, urllib.error
+import argparse, hashlib, html as H, importlib.util, json, os, re, sys, time, urllib.request, urllib.error
 
 _d = os.path.dirname(os.path.abspath(__file__))
 _s = importlib.util.spec_from_file_location('radar_correo', os.path.join(_d, 'montar-radar-correo.py'))
@@ -49,12 +49,23 @@ def _http(metodo, url, cuerpo=None, cabeceras=None):
     req = urllib.request.Request(url, datos, {'content-type': 'application/json', 'accept': 'application/json',
                                               'user-agent': 'neety-rutina-newsletter', **(cabeceras or {})},
                                  method=metodo)
-    try:
-        with urllib.request.urlopen(req, timeout=120) as r:
-            t = r.read().decode()
-            return r.status, (json.loads(t) if t.strip() else {})
-    except urllib.error.HTTPError as e:
-        return e.code, {'error': e.read().decode()[:300]}
+    # Un corte de red o un 429/5xx se reintenta (3 veces, con espera); si sigue, se devuelve el error en vez de
+    # tumbar el script: así una persona cuya vista falla recibe el general y el resto sigue (10/12, ensayo W49).
+    for intento in range(4):
+        try:
+            with urllib.request.urlopen(req, timeout=180) as r:
+                t = r.read().decode()
+                return r.status, (json.loads(t) if t.strip() else {})
+        except urllib.error.HTTPError as e:
+            if e.code not in (429, 500, 502, 503, 504) or intento == 3:
+                return e.code, {'error': e.read().decode()[:300]}
+            fallo = (e.code, {'error': f'HTTP {e.code}'})
+        except (urllib.error.URLError, OSError) as e:
+            fallo = (0, {'error': f'{type(e).__name__}: {e}'[:300]})
+            if intento == 3:
+                return fallo
+        time.sleep(5 * (intento + 1))
+    return fallo
 
 
 def brevo(metodo, ruta, cuerpo=None):

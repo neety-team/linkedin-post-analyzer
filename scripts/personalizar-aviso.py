@@ -39,6 +39,7 @@ _s.loader.exec_module(rc)
 LISTAS, EXCLUIR = (15, 16, 19), (24,)
 N_MIN, N_MAX = 3, 6  # con menos de 3 suyas, se completan con las más grandes hasta 5; 6 caben en los 10.000 caracteres de Brevo
 CONTROL = 0.20
+N_LARGAS = 3  # tarjetas con «por qué encaja» y «qué podéis ofrecerle»; el resto, en corto
 MAX_ATRIBUTO = 9500  # Brevo corta los atributos de texto en 10.000 caracteres
 BREVO = 'https://api.brevo.com/v3'
 
@@ -119,6 +120,14 @@ def nombre_de(attrs):
     return n[:1].upper() + n[1:].lower() if n.isalpha() and len(n) > 1 else ''
 
 
+def asunto_de(n, empresa):
+    """El asunto de quien recibe las suyas (en minúscula, como los de la casa). Vacío → el general."""
+    quien = f'con {empresa.strip()}' if (empresa or '').strip() else 'con lo que vendéis'
+    if n == 1:
+        return f'la inversión de la semana que encaja {quien}'
+    return f'{n} inversiones de la semana que encajan {quien}'
+
+
 def _oferta(texto):
     """«Podéis ofrecerle piezas…» → «piezas…»: la etiqueta de la tarjeta ya dice «Qué podéis ofrecerle»."""
     t = re.sub(r'^\s*(pod[eé]is|podr[ií]ais)\s+(ofrecerle|ofrecer|venderle|entrar con)\s+', '', texto or '', flags=re.I)
@@ -185,11 +194,17 @@ def bloque(encajes, campana, total, relleno=(), logos=None, empresa=None, logo_e
                    f'De las {total} inversiones industriales que salieron la semana pasada en España, {frase}.{listado}'
                    '</p></td></tr>']
     for i, e in enumerate(encajes, start=1):
+        info = logos.get(e['empresa']) or {}
+        if i > N_LARGAS:
+            # De la 4.ª en adelante, en corto: el correo no se alarga y las mejores van arriba.
+            trozos.append(tarjeta(e['empresa'], f'{e["ubicacion"]} · {e["tipo"]}', H.escape(e['porque']),
+                                  e['fuente'].get('nombre'), e['fuente'].get('url'), info.get('logo'), campana,
+                                  f'fuente-p{i}', None, info.get('linkedin')))
+            continue
         texto = f'<strong>Por qué encaja:</strong> {H.escape(e["porque"])}'
         if _oferta(e.get('oferta')):
             texto += (f'</p><p style="margin:0 0 8px;font-size:15px;line-height:1.5;">'
                       f'<strong>Qué podéis ofrecerle:</strong> {H.escape(_oferta(e["oferta"]))}')
-        info = logos.get(e['empresa']) or {}
         trozos.append(tarjeta(e['empresa'], f'{e["ubicacion"]} · {e["tipo"]}', texto,
                               e['fuente'].get('nombre'), e['fuente'].get('url'), info.get('logo'), campana,
                               f'fuente-p{i}', 'Encaja mucho' if e.get('encaje') == 'alto' else 'Puede encajar',
@@ -260,7 +275,7 @@ def main():
         perfil, modo = p.get('perfil') or {}, p.get('modo') or 'neety'
         grupo = p.get('grupo') or grupo_de(e)
         attrs = {'RADAR_TOKEN': p.get('t') or '', 'RADAR_FILTRO': filtro_texto(perfil, modo),
-                 'RADAR_SEMANA': '', 'RADAR_N': 0}
+                 'RADAR_SEMANA': '', 'RADAR_N': 0, 'RADAR_ASUNTO': ''}
         if grupo == 'control':
             # El control recibe el general sin invitación a personalizar: si no, deja de ser control.
             attrs['RADAR_TOKEN'] = ''
@@ -284,7 +299,8 @@ def main():
                 html, n = bloque(encajes, campana, len(filas), relleno=generales, logos=logos,
                                  empresa=perfil.get('empresa') or contacto.get('EMPRESA'), logo_empresa=perfil.get('logo'),
                                  nombre=nombre_de(contacto), excel=a.excel)
-                attrs.update(RADAR_SEMANA=html, RADAR_N=n)
+                attrs.update(RADAR_SEMANA=html, RADAR_N=n,
+                             RADAR_ASUNTO=asunto_de(n, perfil.get('empresa') or contacto.get('EMPRESA')))
                 cuenta['personal'] += 1
                 if a.ensayo:
                     print(f'{e}: {n} · ' + ' | '.join(x['empresa'] for x in encajes[:n]))
@@ -295,6 +311,13 @@ def main():
           file=sys.stderr)
     if a.ensayo:
         return
+    # RADAR_ASUNTO es un atributo de texto que se crea a mano en Brevo (Contactos → Ajustes → Atributos).
+    # Mientras no exista, no se escribe: el asunto de todos es el general y el resto sigue igual.
+    s, d = brevo('GET', '/contacts/attributes')
+    if s != 200 or not any(x.get('name') == 'RADAR_ASUNTO' for x in d.get('attributes', [])):
+        print('AVISO: falta el atributo RADAR_ASUNTO en Brevo; todos llevan el asunto general', file=sys.stderr)
+        for l in lotes:
+            l['attributes'].pop('RADAR_ASUNTO', None)
     for i in range(0, len(lotes), 100):
         s, d = brevo('POST', '/contacts/batch', {'contacts': lotes[i:i + 100]})
         if s not in (200, 201, 204):

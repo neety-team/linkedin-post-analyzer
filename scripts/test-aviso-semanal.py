@@ -70,7 +70,8 @@ def html_del_fixture():
 
 def test_html():
     html, err = html_del_fixture()
-    assert LINEA_FIJA in html
+    assert '«quiero esta»' in html and 'pide-tu-listado' in html and 'utm_content=listado' in html
+    assert html.index('Pide tu listado') < html.index('Descargar el Excel'), 'la acción principal va antes que el Excel'
     fm, _t, filas = av.rc.leer(FIXTURE)
     for f in av.elegir(av.filas_validas(fm, filas)[0]):
         assert av.H.escape(f['empresa']) in html, f['empresa']

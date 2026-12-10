@@ -183,8 +183,20 @@ def html(fm, validas, elegidas, excel, gif, alt, pie=False, consejo=None, consej
         p.append('{% endif %}')
     else:
         p += general
-    p.append(f'<tr><td align="center" style="padding:24px 32px 8px;">'
-             f'{rc.boton("Descargar el Excel", rc.utm(excel, campana, "excel"))}'
+    # La acción del correo (10/12/2026, medido en PostHog): de quien llega desde los correos, lo que acaba
+    # en una petición es «Pide tu listado» (3 enviados en noviembre-diciembre); «quiero esta» lleva 0
+    # respuestas. Va justo después de las inversiones, como botón principal, y el Excel pasa a secundario.
+    # Igual en las dos ramas: entre personalizado y control solo cambian las inversiones.
+    listado = rc.utm('https://neety.com/pide-tu-listado', campana, 'listado')
+    p.append(f'<tr><td style="padding:24px 32px 0;"><table role="presentation" width="100%" cellpadding="0" '
+             f'cellspacing="0" style="background:{rc.SURF};border-radius:12px;"><tr><td style="padding:20px;'
+             'font-size:16px;line-height:1.6;">'
+             f'<p style="margin:0 0 6px;font-weight:bold;color:{rc.PLUM};">¿A quién escribes en estas empresas?</p>'
+             '<p style="margin:0 0 14px;">Pídenos tu listado y te pasamos la persona que decide en 20 empresas '
+             'como estas, gratis. O respóndeme «quiero esta» con la que te interese.</p>'
+             f'{rc.boton("Pide tu listado", listado)}</td></tr></table></td></tr>')
+    p.append(f'<tr><td align="center" style="padding:20px 32px 8px;">'
+             f'{rc.boton("Descargar el Excel", rc.utm(excel, campana, "excel"), relleno=False)}'
              f'<p style="margin:10px 0 0;font-size:13px;color:{rc.SUAVE};">Las {len(validas)} de la semana, '
              f'para filtrar por lo que vendes.</p></td></tr>')
     if consejo:
@@ -197,7 +209,6 @@ def html(fm, validas, elegidas, excel, gif, alt, pie=False, consejo=None, consej
                  f'color:{rc.SUAVE};text-transform:uppercase;letter-spacing:.04em;">Qué hacer con ellas</p>'
                  f'<p style="margin:0;">{H.escape(consejo)}{enlace}</p></td></tr></table></td></tr>')
     p.append(f'<tr><td style="padding:24px 32px 8px;font-size:16px;line-height:1.6;">'
-             f'<p style="margin:0 0 16px;"><strong>{H.escape(LINEA_FIJA)}</strong></p>'
              f'<p style="margin:0 0 16px;">{H.escape(PUENTE)}</p>'
              '</td></tr>')
     # Estilo C (27/11/2026): Kaixito pequeño y redondo junto a la firma, nunca grande en el cuerpo.
@@ -245,6 +256,11 @@ def main():
     if a.asunto_b:
         b_ = a.asunto_b
     print(f'ASUNTO A: {a_}\nASUNTO B: {b_}\nPREVIEW: {preview}', file=sys.stderr)
+    if a.personalizado and not a.pie:
+        # En Brevo, cada asunto lleva delante el de la persona (RADAR_ASUNTO, lo escribe personalizar-aviso.py):
+        # quien recibe las suyas ve «5 inversiones de la semana que encajan con Betsaide»; el resto, el general.
+        print('ASUNTO A (Brevo): {{ contact.RADAR_ASUNTO | default : "%s" }}' % a_.replace('"', "'"), file=sys.stderr)
+        print('ASUNTO B (Brevo): {{ contact.RADAR_ASUNTO | default : "%s" }}' % b_.replace('"', "'"), file=sys.stderr)
     sys.stdout.write(html(fm, validas, elegidas, a.excel, a.gif, a.alt, a.pie, a.consejo, a.consejo_url, a.pd, a.personalizado, a.estreno))
 
 

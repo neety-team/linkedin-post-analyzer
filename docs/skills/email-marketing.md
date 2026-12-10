@@ -18,6 +18,25 @@
 
 ---
 
+## 📏 0-DATOS · LO MEDIDO MANDA SOBRE LO SUPUESTO (2026-12-10, Iker) — leer antes que el resto
+
+Casi todo este fichero se escribió entre julio y noviembre de 2026, con corpus ajenos y criterio del equipo, para una newsletter de historias que ya no existe: desde el 09/12 la newsletter es el aviso semanal de inversiones (§5S) y el Radar del mes (§5R). **Iker lo dijo el 10/12: es conocimiento viejo, hecho de suposiciones.** Por eso:
+
+1. **Una regla de aquí vale si tiene un dato nuestro detrás.** Las que no lo tienen son hipótesis: se pueden seguir, pero no deciden nada contra un dato nuevo ni contra una prueba. Las secciones nuevas llevan *(sin medir: criterio del equipo)* cuando lo son.
+2. **Cada cambio en el correo es una prueba con una sola variable** (`5-UNA-VARIABLE`): se apunta en las `notas` del correo qué cambió y qué se espera, y a los 7 días qué pasó.
+3. **Se mide con tres fuentes, y por este orden:**
+   - **Respuestas** (`contenido/newsletter/respuestas.md`): la señal de intención más fuerte.
+   - **PostHog** (MCP `posthog`, por `utm_campaign` y `utm_content`): quién llega a neety.com desde cada enlace y qué hace después (`listado_enviado`, `radar_mapa_empresa`, `cta_reunion`). Manda sobre el clic de Brevo.
+   - **Brevo** (`scripts/metricas-brevo.py`, entregas, clics por enlace y bajas). **Las aperturas no valen**: en la W49 Brevo contó 7 aperturas y 11 personas que pulsaron.
+4. **Lo que dicen los datos a 10/12/2026** (de quien llega a neety.com desde un correo, últimos 45 días, PostHog):
+   - Lo que más se usa es el **mapa del Radar** (27 personas abren alguna empresa) y los **bloques del Radar** (31).
+   - **Lo que acaba en una petición es «Pide tu listado»**: 4 empiezan y 3 lo envían. Reuniones desde un correo: 1 que empieza a agendar.
+   - **«Quiero esta» lleva 0 respuestas** desde que salió en el correo 15 (24/11), en el Radar de noviembre y en la W49. La idea es buena (respuesta = conversación), pero así escrita no funciona.
+   - El aviso W49 (9/12, correo general): 194 entregados, 3,6 % de personas que pulsan a los dos días (Brevo), 3 personas en el Excel y 2 en el consejo (PostHog).
+   - Con 200 suscriptores, un mes no basta para decidir nada pequeño. Las comparaciones van con grupo de control (§5S-PERSONAL) y se suman semanas.
+
+---
+
 ## 🔴🔴 0b · NOS CANCELARON LA CUENTA AL TERCER ENVÍO (2026-08-11) — leer antes que nada
 
 191 correos, **0 denuncias de spam**, 46% de aperturas, cuenta de pago y dominio autenticado. Cancelada igual, por supuesta violación de la política anti-spam. **Los números buenos no protegen si el perfil de la cuenta enciende las alarmas.**
@@ -646,6 +665,7 @@ El correo 11 salió 45/45 con tres defectos que `validar-post.py` ya cazaba: el 
 - **Mapa temperatura → CTA (para no inventar el criterio):** caliente (clicó/respondió hace poco, o pidió info) → FUERTE · **templado (descargó un lead magnet, abre pero no clica) → SUAVE por defecto**; el FUERTE le llega solo como email 3 de una mini-campaña (§5) · frío/dormido → ni fuerte ni suave: primero la reactivación de §5c.
 - **Kaixito:** CTA de relación ("respóndeme y me lo cuentas") o ninguno.
 - Un solo CTA por email. Varía el copy entre emails (`working-preferences §4`: nunca dos seguidos con el mismo cierre).
+- **📏 En el aviso semanal y el Radar, la acción principal la deciden los datos (§0-DATOS, §5S-ACCIÓN).** Lo de arriba sobre CTA fuerte y suave es de la newsletter de historias y está sin medir en la nueva.
 
 ### 4a · 🎯 A DÓNDE LLEVA EL ENLACE DEL CORREO: LO DECIDE EL MOMENTO, IGUAL QUE EN LOS POSTS (2026-10-28)
 Mismo mapa que `post-workflow §8.1b`, porque el objetivo de conversión cambia por temporadas y los correos y los posts lo siguen a la vez:
@@ -743,7 +763,7 @@ La newsletter pasa a ser el sitio donde la industria se entera antes que nadie d
 | Cuándo | Cada martes a las 09:05, menos la primera semana del mes, que sale el Radar (§5R). Si el martes es festivo, el día laborable siguiente |
 | A quién | La newsletter (listas 15, 16 y 19), sin los que están en la bienvenida (lista 24 «En bienvenida», §5b). Los clientes sí lo reciben, porque no pide reunión |
 | Remitente | `Iker de Neety`, con la respuesta a `iker@neety.com` |
-| Qué lleva | Dos líneas de entrada, de 5 a 8 inversiones (empresa, dónde, qué hace, qué puede necesitar y su fuente enlazada), el botón al Excel con todas las de la semana, la línea fija de «quiero esta», el puente a Neety, la firma y Kaixito como GIF pequeño |
+| Qué lleva | Dos líneas de entrada, de 5 a 8 inversiones (empresa, dónde, qué hace, qué puede necesitar y su fuente enlazada), **la caja «¿A quién escribes en estas empresas?» con el botón a «Pide tu listado» y «quiero esta» como respuesta** (desde el 10/12, §5S-ACCIÓN), el Excel con todas las de la semana como botón secundario, el puente a Neety, la firma y Kaixito como GIF pequeño |
 | Lo que no lleva | Enlace a `/solicitar-demo` en el cuerpo, historia, PD de broma ni ninja. Ni automatismo ni volumen en el puente (`global §4.4b-MUNICIÓN`) |
 
 - **🏷️ Cada correo con su nombre (2026-11-30).** Son tres productos y el lector tiene que saber a la primera cuál le llega: **«Inversiones de la semana»** (martes, `Iker de Neety`), **«Radar del mes»** (primera semana, `Radar de Neety`, §5R) y **«Aviso de tu mapa»** (solo cuando se actualiza su mapa). El nombre es el mismo en el remitente o el principio del asunto y en la primera línea. Cada bienvenida dice cuál ha pedido y qué le llega, sin parecerse a las otras dos.
@@ -753,11 +773,21 @@ La newsletter pasa a ser el sitio donde la industria se entera antes que nadie d
   - **El Radar es el único que da el mes entero.** Su Excel va en el Radar y en la bienvenida, y en ningún aviso del mes: un aviso que vuelve a regalarlo le dice al lector que no nos acordamos de lo que le mandamos (pasó con la carta a los Reyes del 22/12/2026, retirada antes de salir).
   - **Cada aviso, un consejo distinto**, en orden de lista a reunión: qué escribirles, a qué cargo, cómo ordenarlas, cuándo escribir. Ningún enlace de consejo se repite en el mes.
   - **Las fechas señaladas (Navidad, Año Nuevo) van dentro del aviso de su semana**: la felicitación en la PD (`--pd`), el guiño en el asunto B (`--asunto-b`) y, si hay regalo, en el consejo. No son un correo aparte, así que la semana no se queda sin inversiones.
-- **La línea fija, tal cual:** `¿Te interesa alguna? Respóndeme «quiero esta» y te digo a quién escribir dentro.` Quien responde recibe el **cargo** al que conviene escribir y por qué encaja, nunca el nombre ni el contacto de una persona. Esa respuesta es la señal de intención, y la reunión la propone Iker en persona cuando alguien repite o pregunta por Neety.
+- **🎯 §5S-ACCIÓN · UNA ACCIÓN PRINCIPAL, Y ES «PIDE TU LISTADO» (2026-12-10, sale de los datos de §0-DATOS).** Después de las inversiones, una caja con fondo: «¿A quién escribes en estas empresas?», «Pídenos tu listado y te pasamos la persona que decide en 20 empresas como estas, gratis. O respóndeme «quiero esta» con la que te interese.» y el botón «Pide tu listado» a `neety.com/pide-tu-listado` (`utm_content=listado`). El Excel pasa a botón secundario debajo. Es igual en el correo personalizado y en el de control, para que entre los dos grupos solo cambien las inversiones. **Se mide** por `listado_enviado` en PostHog de quien llega con `utm_campaign=inversiones-AAAA-Wnn`; si en 4 avisos nadie lo envía, se prueba otra acción.
+- **La línea fija de antes** (`¿Te interesa alguna? Respóndeme «quiero esta» y te digo a quién escribir dentro.`) salió del correo el 10/12 por 0 respuestas en tres envíos; «quiero esta» sigue dentro de la caja. Quien responde recibe el **cargo** al que conviene escribir y por qué encaja, nunca el nombre ni el contacto de una persona. Esa respuesta es la señal de intención, y la reunión la propone Iker en persona cuando alguien repite o pregunta por Neety.
 - **Lo genera `scripts/montar-aviso-semanal.py`** desde `newsletter/semanas/AAAA-Wnn.md` (la tabla del Radar con `semana`, `desde` y `hasta` en el frontmatter). Descarta las filas sin fuente o con la fecha fuera de la semana y elige de 5 a 8: por importe, después lo ya decidido antes que lo que está en trámite y la fecha, con un tope de 2 por sector. **Con menos de 5 no monta nada**: esa semana no se rellena, salvo que Iker lo baje con `--min`. El asunto habla de «la semana pasada» y el B no afirma que la empresa invierte («qué va a comprar X en Y»): muchas filas son tramitaciones. El Excel sale de `scripts/radar-excel.py` con el mismo fichero.
 - **Cada fila sale con su fuente abierta y comprobada por la rutina.** Desde el 01/12/2026 no espera a la revisión de Iker: el correo queda programado y Iker puede pararlo hasta el martes a las 09:05. Los ficheros de la semana se escriben **siempre**, también la semana del Radar, porque son la base del Radar del mes.
 - **El asunto lleva A/B** (§5, desde el 3/12). `validar-email.py` no se le pasa al HTML; las dos líneas de entrada siguen las reglas de forma de la casa.
-- **Se mide** como la newsletter (clic único sobre entregados: mínimo 5 %, éxito 8 %), más las respuestas «quiero esta» por envío. Si un correo pasa del 3 % de bajas, se para y se revisa.
+- **Se mide** cada lunes, con el aviso anterior ya a 6 días (`contenido/rutinas/newsletter.md`, paso 0): personas que pulsan sobre entregados (mínimo 5 %, éxito 8 %), personas por enlace en PostHog, `listado_enviado` y respuestas. Si un correo pasa del 3 % de bajas, se para y se revisa.
+
+#### 🎯 §5S-PERSONAL · «MIS SEÑALES»: CADA UNO RECIBE LAS SUYAS, CON GRUPO DE CONTROL (2026-12-10)
+
+Desde la W50 (15/12/2026), quien tiene filtro recibe solo las inversiones que encajan con lo que vende su empresa (`scripts/personalizar-aviso.py`, diseño en `docs/superpowers/specs/2026-12-10-tu-radar-personalizado-design.md`).
+- **La prueba:** el 20 % de la audiencia (grupo `control`, fijo por un hash del correo) recibe siempre el correo general y ninguna invitación a personalizar. Lo único que cambia entre los grupos es el bloque de inversiones y el asunto.
+- **Qué se compara:** personas que pulsan algo (Brevo, por grupo), `listado_enviado` y respuestas, por grupo. Con unas 150 personas personalizadas y 40 de control por envío, **un solo aviso no decide nada**: se suman semanas y se lee con `analytics-skills:sequential-monitoring` (cada lunes, sin dar por bueno un resultado que aún puede ser casualidad) y se cierra con `cro-kit:ab-test-verdict`.
+- **La forma del bloque** *(sin medir: criterio del equipo, de la revisión de Iker del 10/12)*: «Las señales para {Nombre}, afinadas para {Empresa}». Las 3 primeras con «Por qué encaja» y «Qué podéis ofrecerle», y de la 4.ª en adelante solo el porqué, en corto. Como mucho 6. Cada tarjeta con su fuente y su LinkedIn.
+- **El asunto personalizado** (`RADAR_ASUNTO`, p. ej. «5 inversiones de la semana que encajan con Betsaide») es la segunda variable. Se estrena con el bloque, porque los dos son «personalizado» frente a «general»; el A/B de asunto de Brevo sigue dentro de cada grupo.
+- **Lo siguiente que se prueba**, uno por aviso y solo cuando el anterior tenga 2 semanas: 3 tarjetas frente a 6; el asunto con la cifra frente al asunto con una empresa concreta; la caja de acción arriba frente a abajo.
 - **Lo prepara y lo programa la rutina `contenido-newsletter-auto` (lunes)** (decisión de Iker del 01/12/2026; antes lo programaba él). Solo programa si pasan sus comprobaciones: al menos 5 inversiones con fuente, enlaces en 200, auditor en verde y ningún otro correo esa semana. Si no, lo deja en borrador sin fecha y avisa. Nunca envía al momento. Los pasos están en `contenido/rutinas/newsletter.md`, que manda sobre esta sección en lo operativo.
 
 **👀 LA PREVIEW ES EL CORREO DE VERDAD (2026-11-23).** Todo correo, sea de Kaixito o del Radar, se sube a la página Newsletter con su HTML exacto (el que genera `montar-correo-brevo.py`, `montar-radar-correo.py` o `montar-aviso-semanal.py`, con el pie), y la página lo pinta tal cual, en móvil y en escritorio. Se aprueba lo que se va a enviar, no un texto plano.

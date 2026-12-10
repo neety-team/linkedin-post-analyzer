@@ -143,14 +143,11 @@ def html(fm, validas, elegidas, excel, gif, alt, pie=False, consejo=None, consej
         # «Mis señales» (10/12/2026): el bloque de cada persona lo escribe personalizar-aviso.py en sus
         # atributos de Brevo. Sin RADAR_N (control, «todas», sin filtro o menos de 3) va el general.
         mis = H.escape(rc.utm('https://neety.com/mis-senales', campana, 'mis-senales'))
+        # La cabecera con su empresa y la frase de entrada van dentro de RADAR_SEMANA (personalizar-aviso.py).
         p.append('{% if contact.RADAR_N %}')
-        p.append(f'<tr><td style="padding:32px 32px 8px;font-size:16px;line-height:1.6;">'
-                 f'<p style="margin:0 0 12px;">De las {len(validas)} inversiones industriales que salieron la semana pasada '
-                 'en España, estas {{ contact.RADAR_N | floatformat:0 }} son las que encajan con lo que vendéis.</p>'
-                 '<p style="margin:0;">Cada una con por qué te puede comprar y su fuente.</p></td></tr>')
         if estreno:
             # La primera semana filtrada lo explica una vez (un correo por persona y semana: va aquí, no aparte).
-            p.append(f'<tr><td style="padding:0 32px 8px;"><table role="presentation" width="100%" cellpadding="0" '
+            p.append(f'<tr><td style="padding:24px 32px 0;"><table role="presentation" width="100%" cellpadding="0" '
                      f'cellspacing="0" style="border-left:3px solid {rc.NARANJA};"><tr><td style="padding:4px 0 4px 16px;'
                      'font-size:15px;line-height:1.6;"><p style="margin:0;">Desde esta semana te mandamos solo las que '
                      'encajan con lo que vendéis: hemos leído la web de tu empresa para elegirlas. Si prefieres verlas '

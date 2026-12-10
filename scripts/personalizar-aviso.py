@@ -17,7 +17,8 @@ condicional funciona). Este script rellena esos atributos:
   3. a quien no tiene filtro le crea uno vacío (solo para tener su enlace a «Mis señales»)
   4. para cada uno con filtro y modo «neety» o «yo», pide al motor qué filas le encajan
      (POST /api/radar/senales/vista con su token), aplica sus zonas y movimientos si eligió «yo» y
-     se queda con 3 a 8; si le salen menos de 3, el correo va con el bloque general
+     se queda con hasta 8; si le salen 1 o 2, se completan con las más grandes de la semana hasta 5, y si
+     no le sale ninguna, el correo va con el bloque general
   5. el 20 % de control (grupo «control», al azar y fijo por persona) recibe siempre el general
   6. escribe en Brevo RADAR_SEMANA (el HTML), RADAR_N, RADAR_FILTRO y RADAR_TOKEN
 
@@ -36,7 +37,7 @@ rc = importlib.util.module_from_spec(_s)
 _s.loader.exec_module(rc)
 
 LISTAS, EXCLUIR = (15, 16, 19), (24,)
-N_MIN, N_MAX = 3, 8
+N_MIN, N_MAX = 3, 8  # con menos de 3 suyas, se completan con las más grandes hasta 5
 CONTROL = 0.20
 MAX_ATRIBUTO = 9500  # Brevo corta los atributos de texto en 10.000 caracteres
 BREVO = 'https://api.brevo.com/v3'
@@ -94,6 +95,15 @@ def filas_semana(ruta):
                  f'[{f["fuente"]}]({f["url"]})' if f['url'] else f['fuente']] for f in filas]
 
 
+def generales_de(ruta):
+    """Las 5-8 del aviso general, en su orden: rellenan el bloque de quien tiene menos de 3 suyas."""
+    _s2 = importlib.util.spec_from_file_location('aviso', os.path.join(_d, 'montar-aviso-semanal.py'))
+    av = importlib.util.module_from_spec(_s2)
+    _s2.loader.exec_module(av)
+    fm, _t, filas = rc.leer(ruta)
+    return av.elegir(av.filas_validas(fm, filas)[0])
+
+
 def filtro_texto(p, modo):
     if modo == 'todas':
         return 'todas las inversiones'
@@ -103,23 +113,67 @@ def filtro_texto(p, modo):
     return ' · '.join(partes)
 
 
-def bloque(encajes, campana):
-    """Las tarjetas de una persona: mismo estilo que las del aviso, con el «porque» suyo."""
-    trozos = []
+def _logo(empresa, logo):
+    """El logo (PNG alojado en neety.com: las URLs de LinkedIn caducan) o sus iniciales en un círculo."""
+    if logo:
+        return (f'<img src="{H.escape(logo)}" alt="{H.escape(empresa)}" width="40" height="40" '
+                'style="display:block;width:40px;height:40px;border-radius:8px;border:1px solid #EEE;">')
+    ini = ''.join(w[0] for w in empresa.replace(',', ' ').split() if w[:1].isalpha() and w[0].isupper())[:2] or empresa[:2]
+    return (f'<table role="presentation" cellpadding="0" cellspacing="0"><tr><td width="40" height="40" align="center" '
+            f'style="width:40px;height:40px;border-radius:20px;background:{rc.PLUM};color:#FFFFFF;font-size:14px;'
+            f'font-weight:bold;">{H.escape(ini.upper())}</td></tr></table>')
+
+
+def tarjeta(empresa, sub, texto, fuente, url, logo, campana, contenido, etiqueta=None):
+    enlace = (f'<p style="margin:0;font-size:13px;"><a href="{H.escape(rc.utm(url, campana, contenido))}" '
+              f'style="color:{rc.NARANJA};">Fuente: {H.escape(fuente or "abrir")}</a></p>') if url else ''
+    eti = (f'<p style="margin:0 0 8px;"><span style="display:inline-block;padding:3px 10px;border-radius:999px;'
+           f'background:#FFE3D3;font-size:12px;color:{rc.PLUM};">{H.escape(etiqueta)}</span></p>') if etiqueta else ''
+    return (f'<tr><td style="padding:8px 32px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" '
+            f'style="background:{rc.SURF};border-radius:12px;"><tr><td style="padding:16px 20px;">{eti}'
+            '<table role="presentation" cellpadding="0" cellspacing="0" width="100%"><tr>'
+            f'<td width="52" valign="middle" style="width:52px;">{_logo(empresa, logo)}</td>'
+            f'<td valign="middle"><p style="margin:0;font-size:17px;font-weight:bold;color:{rc.PLUM};">{H.escape(empresa)}</p>'
+            f'<p style="margin:2px 0 0;font-size:13px;color:{rc.SUAVE};">{H.escape(sub)}</p></td></tr></table>'
+            f'<p style="margin:12px 0 8px;font-size:15px;line-height:1.5;">{texto}</p>{enlace}'
+            '</td></tr></table></td></tr>')
+
+
+def bloque(encajes, campana, total, relleno=(), logos=None, empresa=None, logo_empresa=None):
+    """El bloque de una persona: cabecera con su empresa, sus inversiones con el «porque» suyo y, si le salen
+    menos de 3, las más grandes de la semana hasta 5 (una semana floja nunca deja el correo corto)."""
+    logos = logos or {}
+    n = len(encajes)
+    cab = ''
+    if empresa:
+        cab = (f'<tr><td style="padding:28px 32px 0;"><table role="presentation" cellpadding="0" cellspacing="0"><tr>'
+               + (f'<td style="padding-right:12px;" valign="middle">{_logo(empresa, logo_empresa)}</td>' if logo_empresa else '')
+               + f'<td valign="middle" style="font-size:13px;color:{rc.SUAVE};text-transform:uppercase;letter-spacing:.05em;">'
+               f'Las señales de {H.escape(empresa)}</td></tr></table></td></tr>')
+    frase = ('esta es la que más encaja con lo que vendéis' if n == 1
+             else f'estas {n} son las que encajan con lo que vendéis')
+    trozos = [cab, f'<tr><td style="padding:16px 32px 8px;font-size:16px;line-height:1.6;"><p style="margin:0;">'
+                   f'De las {total} inversiones industriales que salieron la semana pasada en España, {frase}.</p></td></tr>']
     for i, e in enumerate(encajes, start=1):
-        url = e['fuente'].get('url') or ''
-        enlace = (f'<p style="margin:0;font-size:13px;"><a href="{H.escape(rc.utm(url, campana, f"fuente-p{i}"))}" '
-                  f'style="color:{rc.NARANJA};">Fuente: {H.escape(e["fuente"].get("nombre") or "abrir")}</a></p>') if url else ''
-        t = (f'<tr><td style="padding:8px 32px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" '
-             f'style="background:{rc.SURF};border-radius:12px;"><tr><td style="padding:16px 20px;">'
-             f'<p style="margin:0;font-size:17px;font-weight:bold;color:{rc.PLUM};">{H.escape(e["empresa"])}</p>'
-             f'<p style="margin:4px 0 10px;font-size:13px;color:{rc.SUAVE};">{H.escape(e["ubicacion"])} · {H.escape(e["tipo"])}</p>'
-             f'<p style="margin:0 0 8px;font-size:15px;line-height:1.5;">{H.escape(e["porque"])}</p>'
-             f'{enlace}</td></tr></table></td></tr>')
-        if sum(map(len, trozos)) + len(t) > MAX_ATRIBUTO:
+        trozos.append(tarjeta(e['empresa'], f'{e["ubicacion"]} · {e["tipo"]}', H.escape(e['porque']),
+                              e['fuente'].get('nombre'), e['fuente'].get('url'), logos.get(e['empresa']), campana,
+                              f'fuente-p{i}', 'Encaja mucho' if e.get('encaje') == 'alto' else 'Puede encajar'))
+    vistos = {e['empresa'] for e in encajes}
+    extra = [f for f in relleno if f['empresa'] not in vistos][:max(0, 5 - n)] if n < N_MIN else []
+    if extra:
+        trozos.append(f'<tr><td style="padding:20px 32px 4px;font-size:16px;line-height:1.6;"><p style="margin:0;">'
+                      '<strong>Y las más grandes de la semana</strong>, por si alguna os toca de lado:</p></td></tr>')
+        for i, f in enumerate(extra, start=1):
+            trozos.append(tarjeta(f['empresa'], f'{f["ubicacion"]} · {f["sector"]}',
+                                  f'<strong>Qué puede necesitar:</strong> {H.escape(f["necesita"])}', f['fuente'], f['url'],
+                                  logos.get(f['empresa']), campana, f'fuente-g{i}'))
+    html, total_len = [], 0
+    for t in trozos:
+        if total_len + len(t) > MAX_ATRIBUTO:
             break
-        trozos.append(t)
-    return ''.join(trozos), len(trozos)
+        html.append(t)
+        total_len += len(t)
+    return ''.join(html), n
 
 
 def main():
@@ -127,6 +181,7 @@ def main():
     ap.add_argument('semana')
     ap.add_argument('--api', default='https://neety.com')
     ap.add_argument('--ensayo', action='store_true')
+    ap.add_argument('--logos', help='JSON {empresa: url del PNG en neety.com} de las empresas de la semana')
     a = ap.parse_args()
     token = os.environ.get('RADAR_RUTINA_TOKEN', '')
     if len(token) < 21:
@@ -134,6 +189,8 @@ def main():
     auth = {'authorization': f'Bearer {token}'}
 
     fm, filas = filas_semana(a.semana)
+    generales = generales_de(a.semana)
+    logos = json.load(open(a.logos)) if a.logos else {}
     campana = f'inversiones-{fm["semana"]}'
     s, d = _http('POST', f'{a.api}/api/radar/semana',
                  {'clave': fm['semana'], 'etiqueta': 'la semana pasada', 'filas': filas}, auth)
@@ -181,10 +238,11 @@ def main():
                 if perfil.get('movimientos'):
                     encajes = [x for x in encajes if x.get('tipo') in perfil['movimientos']]
             encajes = encajes[:N_MAX]
-            if len(encajes) < N_MIN:
+            if not encajes:
                 cuenta['pocas'] += 1
             else:
-                html, n = bloque(encajes, campana)
+                html, n = bloque(encajes, campana, len(filas), relleno=generales, logos=logos,
+                                 empresa=perfil.get('empresa'), logo_empresa=perfil.get('logo'))
                 attrs.update(RADAR_SEMANA=html, RADAR_N=n)
                 cuenta['personal'] += 1
                 if a.ensayo:
@@ -192,7 +250,7 @@ def main():
         lotes.append({'email': e, 'attributes': attrs})
 
     print(f'Audiencia {len(gente)} · personalizados {cuenta["personal"]} · general: control {cuenta["control"]}, '
-          f'«todas» {cuenta["todas"]}, sin filtro {cuenta["sin filtro"]}, menos de {N_MIN} {cuenta["pocas"]}',
+          f'«todas» {cuenta["todas"]}, sin filtro {cuenta["sin filtro"]}, ninguna suya {cuenta["pocas"]}',
           file=sys.stderr)
     if a.ensayo:
         return

@@ -124,7 +124,7 @@ def _tarjeta(f, campana, i):
             '</td></tr></table></td></tr>')
 
 
-def html(fm, validas, elegidas, excel, gif, alt, pie=False, consejo=None, consejo_url=None, pd=None):
+def html(fm, validas, elegidas, excel, gif, alt, pie=False, consejo=None, consejo_url=None, pd=None, personalizado=False, estreno=False):
     campana = f'inversiones-{fm["semana"]}'
     _a, _b, preview = asuntos(fm, validas, elegidas)
     p = [f'<div style="display:none;max-height:0;overflow:hidden;">{H.escape(preview)}{"&zwnj;&nbsp;" * 60}</div>',
@@ -133,11 +133,44 @@ def html(fm, validas, elegidas, excel, gif, alt, pie=False, consejo=None, consej
          '<table role="presentation" width="600" cellpadding="0" cellspacing="0" '
          'style="width:100%;max-width:600px;background:#FFFFFF;border-radius:16px;overflow:hidden;'
          f'font-family:Arial,Helvetica,sans-serif;color:{rc.TEXTO};">',
-         f'<tr><td style="padding:32px 32px 8px;font-size:16px;line-height:1.6;">'
-         f'<p style="margin:0 0 12px;">Estas son las inversiones industriales que salieron la semana pasada en España, '
-         f'antes de que lleguen al Radar del mes.</p>'
-         f'<p style="margin:0;">Cada una con lo que puede necesitar comprar y su fuente.</p></td></tr>']
-    p += [_tarjeta(f, campana, i) for i, f in enumerate(elegidas, start=1)]
+         ]
+    general = [f'<tr><td style="padding:32px 32px 8px;font-size:16px;line-height:1.6;">'
+               f'<p style="margin:0 0 12px;">Estas son las inversiones industriales que salieron la semana pasada en España, '
+               f'antes de que lleguen al Radar del mes.</p>'
+               f'<p style="margin:0;">Cada una con lo que puede necesitar comprar y su fuente.</p></td></tr>']
+    general += [_tarjeta(f, campana, i) for i, f in enumerate(elegidas, start=1)]
+    if personalizado and not pie:
+        # «Mis señales» (10/12/2026): el bloque de cada persona lo escribe personalizar-aviso.py en sus
+        # atributos de Brevo. Sin RADAR_N (control, «todas», sin filtro o menos de 3) va el general.
+        mis = H.escape(rc.utm('https://neety.com/mis-senales', campana, 'mis-senales'))
+        p.append('{% if contact.RADAR_N %}')
+        p.append(f'<tr><td style="padding:32px 32px 8px;font-size:16px;line-height:1.6;">'
+                 f'<p style="margin:0 0 12px;">De las {len(validas)} inversiones industriales que salieron la semana pasada '
+                 'en España, estas {{ contact.RADAR_N | floatformat:0 }} son las que encajan con lo que vendéis.</p>'
+                 '<p style="margin:0;">Cada una con por qué te puede comprar y su fuente.</p></td></tr>')
+        if estreno:
+            # La primera semana filtrada lo explica una vez (un correo por persona y semana: va aquí, no aparte).
+            p.append(f'<tr><td style="padding:0 32px 8px;"><table role="presentation" width="100%" cellpadding="0" '
+                     f'cellspacing="0" style="border-left:3px solid {rc.NARANJA};"><tr><td style="padding:4px 0 4px 16px;'
+                     'font-size:15px;line-height:1.6;"><p style="margin:0;">Desde esta semana te mandamos solo las que '
+                     'encajan con lo que vendéis: hemos leído la web de tu empresa para elegirlas. Si prefieres verlas '
+                     f'todas o afinar el filtro, <a href="{mis}&amp;t={{{{ contact.RADAR_TOKEN }}}}" '
+                     f'style="color:{rc.NARANJA};">lo cambias aquí</a> en un minuto.</p></td></tr></table></td></tr>')
+        p.append('{{ contact.RADAR_SEMANA | safe }}')
+        p.append(f'<tr><td style="padding:8px 32px 0;font-size:13px;line-height:1.5;color:{rc.SUAVE};">'
+                 'Te las elegimos según lo que vendéis: {{ contact.RADAR_FILTRO }}. '
+                 f'<a href="{mis}&amp;t={{{{ contact.RADAR_TOKEN }}}}" style="color:{rc.NARANJA};">Cambiar mis señales</a>'
+                 '</td></tr>')
+        p.append('{% else %}')
+        p += general
+        p.append('{% if contact.RADAR_TOKEN %}'
+                 f'<tr><td style="padding:8px 32px 0;font-size:13px;line-height:1.5;color:{rc.SUAVE};">'
+                 '¿Prefieres solo las que encajan con lo que vendéis? '
+                 f'<a href="{mis}&amp;t={{{{ contact.RADAR_TOKEN }}}}" style="color:{rc.NARANJA};">Elige tus señales</a>'
+                 '</td></tr>{% endif %}')
+        p.append('{% endif %}')
+    else:
+        p += general
     p.append(f'<tr><td align="center" style="padding:24px 32px 8px;">'
              f'{rc.boton("Descargar el Excel", rc.utm(excel, campana, "excel"))}'
              f'<p style="margin:10px 0 0;font-size:13px;color:{rc.SUAVE};">Las {len(validas)} de la semana, '
@@ -180,6 +213,10 @@ def main():
     ap.add_argument('--consejo-url', help='Su enlace, uno como mucho (neety.com/academia o neety.com/para-ti)')
     ap.add_argument('--pd', help='PD tras la firma: la felicitación de Navidad o de Año Nuevo')
     ap.add_argument('--asunto-b', help='Asunto B en lugar del que propone el script')
+    ap.add_argument('--personalizado', action='store_true',
+                    help='«Mis señales»: el bloque de cada persona desde sus atributos de Brevo (solo sin --pie)')
+    ap.add_argument('--estreno', action='store_true',
+                    help='Primera semana de «Mis señales»: explica el filtro y enlaza a cambiarlo')
     ap.add_argument('--min', type=int, default=N_MIN,
                     help='Mínimo de inversiones para que salga (5). Solo lo baja Iker, en su revisión')
     a = ap.parse_args()
@@ -196,7 +233,7 @@ def main():
     if a.asunto_b:
         b_ = a.asunto_b
     print(f'ASUNTO A: {a_}\nASUNTO B: {b_}\nPREVIEW: {preview}', file=sys.stderr)
-    sys.stdout.write(html(fm, validas, elegidas, a.excel, a.gif, a.alt, a.pie, a.consejo, a.consejo_url, a.pd))
+    sys.stdout.write(html(fm, validas, elegidas, a.excel, a.gif, a.alt, a.pie, a.consejo, a.consejo_url, a.pd, a.personalizado, a.estreno))
 
 
 if __name__ == '__main__':
